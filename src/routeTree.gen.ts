@@ -14,6 +14,7 @@ import { Route as CommandeRouteImport } from './routes/commande'
 import { Route as ConfirmationRouteImport } from './routes/confirmation'
 import { Route as LivraisonRouteImport } from './routes/livraison'
 import { Route as PanierRouteImport } from './routes/panier'
+import { Route as CarteSlugRouteImport } from './routes/carte.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,6 +41,11 @@ const PanierRoute = PanierRouteImport.update({
   path: '/panier',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CarteSlugRoute = CarteSlugRouteImport.update({
+  id: '/carte/$slug',
+  path: '/carte/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -47,6 +53,7 @@ export interface FileRoutesByFullPath {
   '/confirmation': typeof ConfirmationRoute
   '/livraison': typeof LivraisonRoute
   '/panier': typeof PanierRoute
+  '/carte/$slug': typeof CarteSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,6 +61,7 @@ export interface FileRoutesByTo {
   '/confirmation': typeof ConfirmationRoute
   '/livraison': typeof LivraisonRoute
   '/panier': typeof PanierRoute
+  '/carte/$slug': typeof CarteSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -62,14 +70,33 @@ export interface FileRoutesById {
   '/confirmation': typeof ConfirmationRoute
   '/livraison': typeof LivraisonRoute
   '/panier': typeof PanierRoute
+  '/carte/$slug': typeof CarteSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/commande' | '/confirmation' | '/livraison' | '/panier'
+  fullPaths:
+    | '/'
+    | '/commande'
+    | '/confirmation'
+    | '/livraison'
+    | '/panier'
+    | '/carte/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/commande' | '/confirmation' | '/livraison' | '/panier'
+  to:
+    | '/'
+    | '/commande'
+    | '/confirmation'
+    | '/livraison'
+    | '/panier'
+    | '/carte/$slug'
   id:
-    '__root__' | '/' | '/commande' | '/confirmation' | '/livraison' | '/panier'
+    | '__root__'
+    | '/'
+    | '/commande'
+    | '/confirmation'
+    | '/livraison'
+    | '/panier'
+    | '/carte/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -78,6 +105,7 @@ export interface RootRouteChildren {
   ConfirmationRoute: typeof ConfirmationRoute
   LivraisonRoute: typeof LivraisonRoute
   PanierRoute: typeof PanierRoute
+  CarteSlugRoute: typeof CarteSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -117,6 +145,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PanierRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/carte/$slug': {
+      id: '/carte/$slug'
+      path: '/carte/$slug'
+      fullPath: '/carte/$slug'
+      preLoaderRoute: typeof CarteSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -126,6 +161,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConfirmationRoute: ConfirmationRoute,
   LivraisonRoute: LivraisonRoute,
   PanierRoute: PanierRoute,
+  CarteSlugRoute: CarteSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
