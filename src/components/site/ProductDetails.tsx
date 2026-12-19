@@ -5,6 +5,7 @@ import { money, priceOf, useCart } from "@/lib/cart";
 import { INGREDIENTS, EXTRAS, configId, emptyConfig, extraCost } from "@/lib/customization";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
+import { ActionFeedback } from "./ActionFeedback";
 
 export function ProductDetails({ item }: { item: MenuItem }) {
   const { add } = useCart();
@@ -29,8 +30,10 @@ export function ProductDetails({ item }: { item: MenuItem }) {
     add(configId(item.id, config), quantity);
     setAdded(true);
   };
-  const action = <button type="button" onClick={addToCart} className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-4 font-display text-xl uppercase text-primary-foreground hover:brightness-110 active:scale-[0.98]">
-    {added ? <><Check className="size-5" /> Ajouté au panier · {money(total)}</> : <>Ajouter au panier · {money(total)} <ArrowRight className="size-5" /></>}
+  const action = <button type="button" onClick={addToCart} className="press-feedback flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-4 font-display text-xl uppercase text-primary-foreground hover:brightness-110">
+    <ActionFeedback confirmed={added}>
+      {added ? <><Check className="size-5" /> Ajouté au panier · {money(total)}</> : <>Ajouter au panier · {money(total)} <ArrowRight className="size-5" /></>}
+    </ActionFeedback>
   </button>;
   return <>
     <Header />

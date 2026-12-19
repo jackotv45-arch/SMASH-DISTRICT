@@ -29,7 +29,7 @@ function Page({ step, title, children }: { step: number; title: string; children
   </div>;
 }
 function EmptyCart() {
-  return <div className="rounded-3xl border border-border p-8 text-center"><ShoppingBag className="mx-auto mb-4 size-10 text-primary" /><p className="mb-5">Ton panier est vide.</p><a href="/#carte" className={primary}>Découvrir la carte</a></div>;
+  return <div className="rounded-3xl border border-border p-8 text-center"><ShoppingBag className="mx-auto mb-4 size-10 text-primary" /><p className="mb-5">Ton panier est vide.</p><a href="/carte" className={primary}>Découvrir la carte</a></div>;
 }
 function Summary({ subtotal, showLines = false, action }: { subtotal: number; showLines?: boolean; action?: ReactNode }) {
   const { cart } = useCart();
@@ -43,7 +43,9 @@ function Summary({ subtotal, showLines = false, action }: { subtotal: number; sh
       {cartProducts(cart).map((item) => <li key={item.id} className="flex justify-between gap-3 text-sm"><span><b className="text-primary">{item.quantity} ×</b> {item.name}{item.details.length > 0 && <small className="mt-1 block text-muted-foreground">{item.details.join(" · ")}</small>}</span><span className="shrink-0">{money(item.unitPrice * item.quantity)}</span></li>)}
     </ul> : <div className="mb-5">
       <p className="mb-3 text-sm text-muted-foreground">{subtotal >= FREE_DELIVERY ? "Livraison offerte !" : `Plus que ${money(FREE_DELIVERY - subtotal)} pour la livraison offerte.`}</p>
-      <progress aria-label="Progression vers la livraison offerte" max={FREE_DELIVERY} value={Math.min(subtotal, FREE_DELIVERY)} className="h-2 w-full accent-primary" />
+      <div role="progressbar" aria-label="Progression vers la livraison offerte" aria-valuemin={0} aria-valuemax={FREE_DELIVERY} aria-valuenow={Math.min(subtotal, FREE_DELIVERY)} className="h-2 overflow-hidden rounded-full bg-border">
+        <div className="delivery-progress h-full origin-left rounded-full bg-primary" style={{ transform: `scaleX(${Math.min(subtotal / FREE_DELIVERY, 1)})` }} />
+      </div>
     </div>}
     <dl className="space-y-3 text-sm">
       <div className="flex justify-between"><dt className="text-muted-foreground">Sous-total</dt><dd>{money(subtotal)}</dd></div>
@@ -76,7 +78,7 @@ export function CartPage() {
             </div>
           </li>;
         })}</ul>
-        <a href="/#carte" className="mt-5 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary"><ArrowLeft className="size-4" /> Continuer mes achats</a>
+        <a href="/carte" className="mt-5 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary"><ArrowLeft className="size-4" /> Continuer mes achats</a>
       </div>
       <Summary subtotal={subtotal} action={<a href="/commande" className={primary + " w-full"}>Passer à la livraison</a>} />
     </div>
@@ -143,7 +145,7 @@ export function ConfirmationPage() {
   }, []);
   return <Page step={2} title="Confirmation">{!loaded ? <p>Chargement…</p> : !order ? <p>Aucune commande à afficher. <a className="underline" href="/#carte">Retour à la carte</a></p> :
     <div className="max-w-2xl space-y-6">
-      <div className="rounded-3xl bg-card p-6"><Check className="mb-3 size-8 text-primary" /><h2 className="font-display text-3xl uppercase">Commande {order.number}</h2><p className="mt-2 text-muted-foreground">Récapitulatif enregistré sur cet appareil.</p></div>
+      <div className="confirmation-enter rounded-3xl bg-card p-6"><Check className="mb-3 size-8 text-primary" /><h2 className="font-display text-3xl uppercase">Commande {order.number}</h2><p className="mt-2 text-muted-foreground">Récapitulatif enregistré sur cet appareil.</p></div>
       <div><h2 className="font-display text-2xl uppercase">Livraison</h2><p>{order.name}</p><p>{order.address}, {order.city}</p>{order.extra && <p>{order.extra}</p>}<p>Paiement à la livraison · {order.payment}</p></div>
       <ul className="divide-y divide-border">{order.lines.map((line) => <li key={line.id} className="flex justify-between gap-3 py-3"><span>{line.qty} × {line.name}{line.details?.map((detail) => <small key={detail} className="block text-muted-foreground">{detail}</small>)}</span><span>{money(line.qty * line.price)}</span></li>)}</ul>
       <div className="flex justify-between border-t border-border pt-4 font-bold"><span>Total, livraison comprise ({money(order.fee)})</span><span className="text-primary">{money(order.subtotal + order.fee)}</span></div>

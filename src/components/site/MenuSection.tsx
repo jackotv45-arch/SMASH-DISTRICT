@@ -64,7 +64,10 @@ export function MenuSection({ fullPage = false }: { fullPage?: boolean }) {
       </div>}
       {fullPage && <div className="sticky top-16 z-30 -mx-5 mt-10 bg-background/95 px-5 py-3 backdrop-blur-md md:top-20 md:-mx-10 md:px-10">
         <div role="group" aria-label="Filtrer la carte" className="flex gap-2 overflow-x-auto rounded-full border border-border p-1 sm:w-fit">
-          {MENU_FILTERS.map((f) => <button key={f.id} type="button" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)} className={cn("shrink-0 rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap", filter === f.id ? "bg-primary text-primary-foreground" : "text-cream/75 hover:text-cream")}>{f.label}</button>)}
+          {MENU_FILTERS.map((f) => <button key={f.id} type="button" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)} className={cn("relative isolate shrink-0 rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap", filter === f.id ? "text-primary-foreground" : "text-cream/75 hover:text-cream")}>
+            {filter === f.id && <motion.span aria-hidden {...(reduce ? {} : { layoutId: "menu-filter-indicator" })} className="absolute inset-0 -z-10 rounded-full bg-primary" transition={{ type: "spring", stiffness: 420, damping: 36 }} />}
+            {f.label}
+          </button>)}
         </div>
       </div>}
       {!fullPage && <h3 className="mt-12 font-display text-3xl uppercase md:text-4xl">À découvrir aussi</h3>}

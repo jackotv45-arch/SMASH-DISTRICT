@@ -84,7 +84,7 @@ export function Header() {
         </div>
       </div>
       {open && typeof document !== "undefined" && createPortal(
-        <div ref={panel} id="menu-mobile" role="dialog" aria-modal="true" aria-label="Menu mobile" className="fixed inset-0 z-[1000] flex h-dvh flex-col overflow-hidden bg-background text-cream pt-[env(safe-area-inset-top)]">
+        <div ref={panel} id="menu-mobile" role="dialog" aria-modal="true" aria-label="Menu mobile" className="mobile-menu-enter fixed inset-0 z-[1000] flex h-dvh flex-col overflow-hidden bg-background text-cream pt-[env(safe-area-inset-top)]">
           <div className="flex h-16 shrink-0 items-center justify-between border-b border-border px-4 md:h-20 md:px-10">
             <a href="/#top" onClick={(event) => navigateFromMenu(event, "#top")} className="flex items-center gap-2 font-display text-2xl uppercase"><DripMark className="size-7 text-primary" />{SITE.name}</a>
             <button type="button" aria-label="Fermer le menu" onClick={() => setOpen(false)} className="grid size-11 place-items-center rounded-full border border-border"><X className="size-5" /></button>
