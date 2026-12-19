@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { HERO_POSTER_URL, HERO_VIDEO_URL } from "@/data/media";
-import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
+import { gsap, MOTION_OK, DESKTOP_MOTION_OK, useGSAP } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 import { Magnetic } from "./Magnetic";
 import { MeltButton } from "./MeltButton";
@@ -20,14 +20,26 @@ export function Hero() {
   const [videoReady, setVideoReady] = useState(false);
 
   useEffect(() => {
-    if (window.matchMedia(MOTION_OK).matches) setPlaying(true);
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (window.matchMedia(DESKTOP_MOTION_OK).matches && !connection?.saveData) setPlaying(true);
   }, []);
 
   useEffect(() => {
     const v = video.current;
     if (!v) return;
-    if (playing) void v.play().catch(() => setPlaying(false));
-    else v.pause();
+    let inView = true;
+    const sync = () => {
+      if (playing && inView && !document.hidden) void v.play().catch(() => {});
+      else v.pause();
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry?.isIntersecting ?? false;
+      sync();
+    }, { threshold: 0.05 });
+    observer.observe(v);
+    document.addEventListener("visibilitychange", sync);
+    sync();
+    return () => { observer.disconnect(); document.removeEventListener("visibilitychange", sync); v.pause(); };
   }, [playing]);
 
   useGSAP(
@@ -36,8 +48,8 @@ export function Hero() {
       mm.add(MOTION_OK, () => {
         // Intro: waits for the opening curtain to lift.
         gsap
-          .timeline({ delay: 1.15, defaults: { ease: "power4.out" } })
-          .from("[data-hero-line]", { yPercent: 115, duration: 1.1, stagger: 0.12 })
+          .timeline({ delay: 0.15, defaults: { ease: "power4.out" } })
+          .from("[data-hero-line]", { yPercent: 100, duration: 0.65, stagger: 0.07 })
           .from(
             "[data-hero-fade]",
             { opacity: 0, y: 24, duration: 0.8, stagger: 0.1, ease: "power3.out" },
@@ -49,7 +61,8 @@ export function Hero() {
             "-=0.8",
           );
 
-        // Parallax: the picture drifts slower than the page, the copy lifts away.
+      });
+      mm.add(DESKTOP_MOTION_OK, () => {
         gsap.to("[data-hero-media]", {
           yPercent: 16,
           scale: 1.08,
@@ -74,7 +87,7 @@ export function Hero() {
       ref={root}
       className="relative isolate flex min-h-svh flex-col justify-end overflow-hidden pt-24 pb-10 md:pb-14"
     >
-      <div data-hero-media className="absolute inset-0 -z-20 will-change-transform">
+      <div data-hero-media className="absolute inset-0 -z-20">
         <img
           src={HERO_POSTER_URL}
           alt=""
@@ -146,7 +159,7 @@ export function Hero() {
         <h1 className="font-display text-[clamp(3.6rem,13.5vw,11rem)] leading-[0.92] uppercase">
           {LINES.map((l) => (
             <span key={l.text} className="block overflow-hidden pt-[0.14em] -mt-[0.14em]">
-              <span data-hero-line className={cn("block will-change-transform", l.className)}>
+              <span data-hero-line className={cn("block", l.className)}>
                 {l.text}
               </span>
             </span>

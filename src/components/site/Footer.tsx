@@ -1,4 +1,5 @@
 import { NAV_LINKS, SITE } from "@/data/site";
+import { Link } from "@tanstack/react-router";
 import { Magnetic } from "./Magnetic";
 import { MeltButton } from "./MeltButton";
 
@@ -11,7 +12,7 @@ export function Footer() {
             La faim n'attend pas. Nous non plus.
           </p>
           <Magnetic>
-            <MeltButton href="#livraison" variant="ink">
+            <MeltButton href="/#livraison" variant="ink">
               Se faire livrer
             </MeltButton>
           </Magnetic>
@@ -21,9 +22,9 @@ export function Footer() {
           <ul className="flex flex-wrap gap-x-8 gap-y-3 text-sm font-semibold">
             {NAV_LINKS.map((l) => (
               <li key={l.href}>
-                <a href={l.href} className="underline-offset-4 hover:underline">
+                <Link to="/" hash={l.href.slice(1)} className="underline-offset-4 hover:underline">
                   {l.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>

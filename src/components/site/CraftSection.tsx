@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { animate, useInView, useReducedMotion } from "motion/react";
 import { GRILL_URL } from "@/data/media";
 import { CRAFT_STEPS, STATS } from "@/data/site";
-import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
+import { gsap, DESKTOP_MOTION_OK, useGSAP } from "@/lib/gsap";
 import { Drip } from "./Drip";
 import { SplitHeading } from "./SplitHeading";
 
@@ -44,15 +44,15 @@ export function CraftSection() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(MOTION_OK, () => {
+      mm.add(DESKTOP_MOTION_OK, () => {
         // The photo is unveiled from the bottom, then keeps a slow counter-drift.
         gsap.fromTo(
           "[data-craft-frame]",
-          { clipPath: "inset(100% 0% 0% 0% round 24px)" },
+          { y: 24, opacity: 0 },
           {
-            clipPath: "inset(0% 0% 0% 0% round 24px)",
-            duration: 1.3,
-            ease: "power4.inOut",
+            y: 0, opacity: 1,
+            duration: 0.65,
+            ease: "power2.out",
             scrollTrigger: { trigger: "[data-craft-frame]", start: "top 80%", once: true },
           },
         );
@@ -67,7 +67,7 @@ export function CraftSection() {
               trigger: "[data-craft-frame]",
               start: "top bottom",
               end: "bottom top",
-              scrub: true,
+              scrub: 0.5,
             },
           },
         );
@@ -98,7 +98,7 @@ export function CraftSection() {
               width={1000}
               height={1250}
               loading="lazy"
-              className="aspect-4/5 w-full object-cover will-change-transform"
+              className="aspect-4/5 w-full object-cover"
             />
           </div>
         </div>

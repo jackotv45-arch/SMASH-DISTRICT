@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check, Minus, Plus } from "lucide-react";
 import { ALLERGEN_HINTS, MENU_ITEMS, type MenuItem } from "@/data/menu";
 import { money, priceOf, useCart } from "@/lib/cart";
@@ -35,7 +36,7 @@ export function ProductDetails({ item }: { item: MenuItem }) {
   return <>
     <Header />
     <main className="mx-auto max-w-[1400px] px-5 pt-24 pb-28 md:px-10 md:pt-32 md:pb-20">
-      <a href="/#carte" className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-primary"><ArrowLeft className="size-4" /> Retour à la carte</a>
+      <Link to="/" hash="carte" className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-primary"><ArrowLeft className="size-4" /> Retour à la carte</Link>
       <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-14">
         <div className="overflow-hidden rounded-[2rem] bg-card lg:sticky lg:top-24">
           <img src={item.image} alt={item.alt} width={900} height={1125} className="max-h-[70vh] w-full object-cover lg:max-h-[76vh]" fetchPriority="high" />
@@ -89,16 +90,16 @@ export function ProductDetails({ item }: { item: MenuItem }) {
             </div>
           </div>
           <div className="hidden lg:block">{action}</div>
-          {added && <p role="status" className="text-sm text-muted-foreground">Ajout enregistré. <a href="/panier" className="font-semibold text-primary underline">Voir mon panier</a></p>}
+          {added && <p role="status" className="text-sm text-muted-foreground">Ajout enregistré. <Link to="/panier" className="font-semibold text-primary underline">Voir mon panier</Link></p>}
         </div>
       </div>
       <section className="mt-16 border-t border-border pt-8">
         <h2 className="mb-5 font-display text-3xl uppercase">Découvrir aussi</h2>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          {MENU_ITEMS.filter((other) => other.id !== item.id).slice(0, 4).map((other) => <a key={other.id} href={`/carte/${other.id}`} className="overflow-hidden rounded-2xl bg-card">
+          {MENU_ITEMS.filter((other) => other.id !== item.id).slice(0, 4).map((other) => <Link key={other.id} to="/carte/$slug" params={{ slug: other.id }} className="overflow-hidden rounded-2xl bg-card">
             <img src={other.image} alt={other.alt} loading="lazy" className="aspect-4/3 w-full object-cover" />
             <div className="flex flex-wrap justify-between gap-1 p-3"><span className="font-display text-xl uppercase">{other.name}</span><span className="text-primary">{other.price}</span></div>
-          </a>)}
+          </Link>)}
         </div>
       </section>
     </main>
