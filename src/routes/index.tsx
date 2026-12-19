@@ -10,7 +10,7 @@ import { Marquee } from "@/components/site/Marquee";
 import { MenuSection } from "@/components/site/MenuSection";
 import { VisitSection } from "@/components/site/VisitSection";
 import { CartBar } from "@/components/site/CartBar";
-import { gsap, MOTION_OK, DESKTOP_MOTION_OK, useGSAP } from "@/lib/gsap";
+import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 const TITLE = "SMASH DISTRIC — Smash burgers livrés chauds à Paris";
 const DESCRIPTION =
@@ -42,16 +42,14 @@ function Index() {
       mm.add(MOTION_OK, () => {
         gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
           gsap.from(el, {
-            y: 24,
+            y: 48,
             opacity: 0,
-            duration: 0.55,
+            duration: 0.9,
             ease: "power3.out",
             scrollTrigger: { trigger: el, start: "top 88%", once: true },
           });
         });
-      });
-      mm.add(DESKTOP_MOTION_OK, () => {
-        // Scroll-linked effects run on larger screens with a fine pointer.
+        // The cheese edges "melt" a little further as they cross the screen.
         gsap.utils.toArray<SVGElement>("[data-drip]").forEach((el) => {
           gsap.fromTo(
             el,
@@ -74,7 +72,10 @@ function Index() {
           },
         });
       });
+      const refresh = () => ScrollTrigger.refresh();
+      window.addEventListener("load", refresh);
       return () => {
+        window.removeEventListener("load", refresh);
         mm.revert();
       };
     },

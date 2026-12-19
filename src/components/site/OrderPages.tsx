@@ -1,5 +1,4 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Check, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { cartProducts } from "@/lib/customization";
 import { FREE_DELIVERY, ORDER_KEY, deliveryCost, money, useCart, type Order } from "@/lib/cart";
@@ -14,7 +13,7 @@ function Page({ step, title, children }: { step: number; title: string; children
   return <div className="min-h-screen bg-background text-foreground">
     <header className="border-b border-border">
       <div className="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-4 px-5 py-4 md:px-10 md:py-5">
-        <Link to="/" className="flex items-center gap-2 font-display text-2xl uppercase"><DripMark className="size-7 text-primary" />{SITE.name}</Link>
+        <a href="/" className="flex items-center gap-2 font-display text-2xl uppercase"><DripMark className="size-7 text-primary" />{SITE.name}</a>
         <ol aria-label="Étapes de la commande" className="flex items-center gap-3 text-xs font-semibold sm:gap-5 sm:text-sm">
           {steps.map((label, i) => <li key={label} aria-current={i === step ? "step" : undefined} className="flex items-center gap-1.5">
             <span className={`grid size-7 shrink-0 place-items-center rounded-full ${i <= step ? "bg-primary text-primary-foreground" : "border border-border text-muted-foreground"}`}>{i < step ? <Check className="size-4" /> : i + 1}</span>
@@ -30,7 +29,7 @@ function Page({ step, title, children }: { step: number; title: string; children
   </div>;
 }
 function EmptyCart() {
-  return <div className="rounded-3xl border border-border p-8 text-center"><ShoppingBag className="mx-auto mb-4 size-10 text-primary" /><p className="mb-5">Ton panier est vide.</p><Link to="/" hash="carte" className={primary}>Découvrir la carte</Link></div>;
+  return <div className="rounded-3xl border border-border p-8 text-center"><ShoppingBag className="mx-auto mb-4 size-10 text-primary" /><p className="mb-5">Ton panier est vide.</p><a href="/#carte" className={primary}>Découvrir la carte</a></div>;
 }
 function Summary({ subtotal, showLines = false, action }: { subtotal: number; showLines?: boolean; action?: ReactNode }) {
   const { cart } = useCart();
@@ -38,7 +37,7 @@ function Summary({ subtotal, showLines = false, action }: { subtotal: number; sh
   return <aside className="h-fit rounded-3xl bg-card p-5 md:p-7">
     <div className="mb-5 flex items-center justify-between gap-3">
       <h2 className="font-display text-2xl uppercase">{showLines ? "Votre commande" : "Récapitulatif"}</h2>
-      {showLines && <Link to="/panier" className="text-sm font-semibold text-primary">Modifier</Link>}
+      {showLines && <a href="/panier" className="text-sm font-semibold text-primary">Modifier</a>}
     </div>
     {showLines ? <ul className="mb-5 space-y-3 border-b border-border pb-5">
       {cartProducts(cart).map((item) => <li key={item.id} className="flex justify-between gap-3 text-sm"><span><b className="text-primary">{item.quantity} ×</b> {item.name}{item.details.length > 0 && <small className="mt-1 block text-muted-foreground">{item.details.join(" · ")}</small>}</span><span className="shrink-0">{money(item.unitPrice * item.quantity)}</span></li>)}
@@ -77,15 +76,14 @@ export function CartPage() {
             </div>
           </li>;
         })}</ul>
-        <Link to="/" hash="carte" className="mt-5 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary"><ArrowLeft className="size-4" /> Continuer mes achats</Link>
+        <a href="/#carte" className="mt-5 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary"><ArrowLeft className="size-4" /> Continuer mes achats</a>
       </div>
-      <Summary subtotal={subtotal} action={<Link to="/commande" className={primary + " w-full"}>Passer à la livraison</Link>} />
+      <Summary subtotal={subtotal} action={<a href="/commande" className={primary + " w-full"}>Passer à la livraison</a>} />
     </div>
   }</Page>;
 }
 export function DeliveryPage() {
   const { cart, subtotal, ready, clear } = useCart();
-  const navigate = useNavigate();
   const [error, setError] = useState("");
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -103,7 +101,7 @@ export function DeliveryPage() {
     try { sessionStorage.setItem(ORDER_KEY, JSON.stringify(order)); } catch { setError("Impossible d’enregistrer le récapitulatif dans ce navigateur."); return; }
     clear();
     try { localStorage.removeItem("smash-distric-cart-v1"); } catch { /* Storage may be unavailable. */ }
-    void navigate({ to: "/confirmation" });
+    window.location.assign("/confirmation");
   }
   return <Page step={1} title="Livraison">{!ready ? <p>Chargement…</p> : !subtotal ? <EmptyCart /> :
     <div className={columns}>
@@ -143,13 +141,13 @@ export function ConfirmationPage() {
     try { const raw = sessionStorage.getItem(ORDER_KEY); if (raw) setOrder(JSON.parse(raw) as Order); } catch { /* No receipt available. */ }
     setLoaded(true);
   }, []);
-  return <Page step={2} title="Confirmation">{!loaded ? <p>Chargement…</p> : !order ? <p>Aucune commande à afficher. <Link className="underline" to="/" hash="carte">Retour à la carte</Link></p> :
+  return <Page step={2} title="Confirmation">{!loaded ? <p>Chargement…</p> : !order ? <p>Aucune commande à afficher. <a className="underline" href="/#carte">Retour à la carte</a></p> :
     <div className="max-w-2xl space-y-6">
       <div className="rounded-3xl bg-card p-6"><Check className="mb-3 size-8 text-primary" /><h2 className="font-display text-3xl uppercase">Commande {order.number}</h2><p className="mt-2 text-muted-foreground">Récapitulatif enregistré sur cet appareil.</p></div>
       <div><h2 className="font-display text-2xl uppercase">Livraison</h2><p>{order.name}</p><p>{order.address}, {order.city}</p>{order.extra && <p>{order.extra}</p>}<p>Paiement à la livraison · {order.payment}</p></div>
       <ul className="divide-y divide-border">{order.lines.map((line) => <li key={line.id} className="flex justify-between gap-3 py-3"><span>{line.qty} × {line.name}{line.details?.map((detail) => <small key={detail} className="block text-muted-foreground">{detail}</small>)}</span><span>{money(line.qty * line.price)}</span></li>)}</ul>
       <div className="flex justify-between border-t border-border pt-4 font-bold"><span>Total, livraison comprise ({money(order.fee)})</span><span className="text-primary">{money(order.subtotal + order.fee)}</span></div>
-      <Link to="/" className={primary}>Retour à l’accueil</Link>
+      <a href="/" className={primary}>Retour à l’accueil</a>
     </div>
   }</Page>;
 }

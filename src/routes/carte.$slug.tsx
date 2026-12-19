@@ -15,7 +15,7 @@ export const Route = createFileRoute("/carte/$slug")({
     ],
   }),
   component: ProductRoute,
-  notFoundComponent: () => <main className="mx-auto max-w-xl px-5 py-24"><h1 className="font-display text-5xl uppercase">Plat introuvable</h1><a href="/#carte" className="mt-5 inline-block text-primary underline">Retour à la carte</a></main>,
+  notFoundComponent: () => <main className="mx-auto max-w-xl px-5 py-24"><h1 className="font-display text-5xl uppercase">Plat introuvable</h1><a href="/carte" className="mt-5 inline-block text-primary underline">Retour à la carte</a></main>,
 });
 function ProductRoute() {
   const item = Route.useLoaderData();

@@ -16,6 +16,8 @@ export const NAV_LINKS = [
   { href: "#adresse", label: "Nous trouver" },
 ] as const;
 
+export const navigationHref = (anchor: string) => anchor === "#carte" ? "/carte" : `/${anchor}`;
+
 export const MARQUEE_WORDS = [
   "Smashé minute",
   "Cheddar fondant",

@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { Clock, MapPin } from "lucide-react";
 import { INTERIOR_URL } from "@/data/media";
 import { SITE } from "@/data/site";
-import { gsap, DESKTOP_MOTION_OK, useGSAP } from "@/lib/gsap";
+import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import { Drip } from "./Drip";
 import { SplitHeading } from "./SplitHeading";
 
@@ -12,7 +12,7 @@ export function VisitSection() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(DESKTOP_MOTION_OK, () => {
+      mm.add(MOTION_OK, () => {
         gsap.fromTo(
           "[data-visit-img]",
           { yPercent: -12 },
@@ -23,7 +23,22 @@ export function VisitSection() {
               trigger: "[data-visit-frame]",
               start: "top bottom",
               end: "bottom top",
-              scrub: 0.5,
+              scrub: true,
+            },
+          },
+        );
+        gsap.fromTo(
+          "[data-visit-frame]",
+          { scale: 0.86, borderRadius: 48 },
+          {
+            scale: 1,
+            borderRadius: 24,
+            ease: "none",
+            scrollTrigger: {
+              trigger: "[data-visit-frame]",
+              start: "top bottom",
+              end: "top 25%",
+              scrub: true,
             },
           },
         );
@@ -46,7 +61,7 @@ export function VisitSection() {
 
         <div
           data-visit-frame
-          className="mt-10 aspect-4/3 overflow-hidden rounded-3xl md:mt-14 md:aspect-21/9"
+          className="mt-10 aspect-4/3 overflow-hidden rounded-3xl will-change-transform md:mt-14 md:aspect-21/9"
         >
           <img
             data-visit-img
@@ -55,7 +70,7 @@ export function VisitSection() {
             width={1536}
             height={1024}
             loading="lazy"
-            className="h-[125%] w-full -translate-y-[10%] object-cover"
+            className="h-[125%] w-full -translate-y-[10%] object-cover will-change-transform"
           />
         </div>
 

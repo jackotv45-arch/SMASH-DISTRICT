@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -44,9 +43,8 @@ export function MeltButton({
   onClick?: () => void;
 }) {
   return (
-    <Link
-      to="/"
-      hash={href.replace(/^\/?#/, "")}
+    <a
+      href={href}
       {...(onClick ? { onClick } : {})}
       className={cn(
         "group relative inline-flex items-center justify-between overflow-hidden rounded-full font-display uppercase tracking-wide transition-transform duration-200 active:scale-95",
@@ -80,6 +78,6 @@ export function MeltButton({
           )}
         />
       </span>
-    </Link>
+    </a>
   );
 }

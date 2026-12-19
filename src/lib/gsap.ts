@@ -9,6 +9,5 @@ if (typeof window !== "undefined") {
 }
 
 export const MOTION_OK = "(prefers-reduced-motion: no-preference)";
-export const DESKTOP_MOTION_OK = "(prefers-reduced-motion: no-preference) and (min-width: 900px) and (pointer: fine)";
 
 export { gsap, ScrollTrigger, SplitText, useGSAP };

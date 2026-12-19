@@ -1,11 +1,11 @@
 import { useRef } from "react";
 import { MARQUEE_WORDS } from "@/data/site";
-import { gsap, DESKTOP_MOTION_OK, useGSAP } from "@/lib/gsap";
+import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import { DripMark } from "./Drip";
 
 function Row({ dir }: { dir: "left" | "right" }) {
   return (
-    <div data-marquee-row={dir} className="flex w-max items-center">
+    <div data-marquee-row={dir} className="flex w-max items-center will-change-transform">
       {Array.from({ length: 4 }).flatMap((_, copy) =>
         MARQUEE_WORDS.map((w) => (
           <span key={`${copy}-${w}`} className="flex items-center">
@@ -25,7 +25,7 @@ export function Marquee() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(DESKTOP_MOTION_OK, () => {
+      mm.add(MOTION_OK, () => {
         const st = { trigger: root.current, start: "top bottom", end: "bottom top", scrub: 0.6 };
         gsap.fromTo('[data-marquee-row="left"]', { xPercent: 0 }, { xPercent: -30, ease: "none", scrollTrigger: st });
         gsap.fromTo('[data-marquee-row="right"]', { xPercent: -30 }, { xPercent: 0, ease: "none", scrollTrigger: st });
