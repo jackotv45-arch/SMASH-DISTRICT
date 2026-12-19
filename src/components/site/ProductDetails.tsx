@@ -1,18 +1,32 @@
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Minus, Plus } from "lucide-react";
-import { ALLERGEN_HINTS, EXTRA_CENTS, MENU_ITEMS, extraId, supportsExtra, type MenuItem } from "@/data/menu";
+import { ALLERGEN_HINTS, MENU_ITEMS, type MenuItem } from "@/data/menu";
 import { money, priceOf, useCart } from "@/lib/cart";
+import { INGREDIENTS, EXTRAS, configId, emptyConfig, extraCost } from "@/lib/customization";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 
 export function ProductDetails({ item }: { item: MenuItem }) {
   const { add } = useCart();
   const [quantity, setQuantity] = useState(1);
-  const [extra, setExtra] = useState(false);
+  const [config, setConfig] = useState(emptyConfig);
   const [added, setAdded] = useState(false);
-  const total = (priceOf(item.id) + (extra ? EXTRA_CENTS : 0)) * quantity;
+  const supplements = extraCost(item.id, config);
+  const total = (priceOf(item.id) + supplements) * quantity;
+  const toggleIngredient = (id: string, included: boolean) => {
+    setConfig((previous) => ({ ...previous, removed: included ? previous.removed.filter((key) => key !== id) : [...previous.removed, id] }));
+    setAdded(false);
+  };
+  const changeExtra = (id: string, quantity: number) => {
+    setConfig((previous) => {
+      const extras = { ...previous.extras };
+      if (quantity <= 0) delete extras[id]; else extras[id] = Math.min(3, quantity);
+      return { ...previous, extras };
+    });
+    setAdded(false);
+  };
   const addToCart = () => {
-    add(extra ? extraId(item.id) : item.id, quantity);
+    add(configId(item.id, config), quantity);
     setAdded(true);
   };
   const action = <button type="button" onClick={addToCart} className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-4 font-display text-xl uppercase text-primary-foreground hover:brightness-110 active:scale-[0.98]">
@@ -38,13 +52,34 @@ export function ProductDetails({ item }: { item: MenuItem }) {
             <p className="mt-2 text-muted-foreground">{ALLERGEN_HINTS[item.id] ?? "Composition à vérifier auprès du restaurant."}</p>
             <p className="mt-2 text-xs text-muted-foreground">Informations indicatives. Pour une allergie, confirmez les ingrédients et les traces possibles auprès du restaurant.</p>
           </section>
-          {supportsExtra(item.id) && <section>
-            <h2 className="mb-3 font-display text-2xl uppercase">Supplément</h2>
-            <label className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4">
-              <input type="checkbox" checked={extra} onChange={(event) => { setExtra(event.target.checked); setAdded(false); }} className="size-5 accent-primary" />
-              <span className="flex-1">Steak + cheddar</span><b className="text-primary">+ {money(EXTRA_CENTS)}</b>
-            </label>
+          <section>
+            <h2 className="font-display text-3xl uppercase">Mes ingrédients</h2>
+            <p className="mt-1 mb-3 text-sm text-muted-foreground">Décoche les ingrédients que tu souhaites retirer.</p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {(INGREDIENTS[item.id] ?? []).map((ingredient) => {
+                const included = !config.removed.includes(ingredient.id);
+                return <label key={ingredient.id} className={`flex items-center gap-3 rounded-2xl border p-4 ${included ? "border-primary/40 bg-card" : "border-border text-muted-foreground"}`}>
+                  <input type="checkbox" checked={included} onChange={(event) => toggleIngredient(ingredient.id, event.target.checked)} className="size-5 accent-primary" />
+                  <span>{ingredient.label}</span>
+                </label>;
+              })}
+            </div>
+          </section>
+          {(EXTRAS[item.id]?.length ?? 0) > 0 && <section>
+            <h2 className="mb-3 font-display text-3xl uppercase">Compléments</h2>
+            <div className="space-y-2">{EXTRAS[item.id]?.map((extra) => {
+              const count = config.extras[extra.id] ?? 0;
+              return <div key={extra.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4">
+                <div className="min-w-28 flex-1"><p className="font-semibold">{extra.label}</p><p className="text-sm text-primary">+ {money(extra.cents)}</p></div>
+                <div className="flex items-center gap-2 rounded-full border border-border p-1">
+                  <button type="button" disabled={!count} aria-label={`Retirer ${extra.label}`} onClick={() => changeExtra(extra.id, count - 1)} className="grid size-9 place-items-center rounded-full disabled:opacity-35"><Minus className="size-4" /></button>
+                  <span className="min-w-4 text-center">{count}</span>
+                  <button type="button" disabled={count >= 3} aria-label={`Ajouter ${extra.label}`} onClick={() => changeExtra(extra.id, count + 1)} className="grid size-9 place-items-center rounded-full disabled:opacity-35"><Plus className="size-4" /></button>
+                </div>
+              </div>;
+            })}</div>
           </section>}
+          <p className="flex justify-between border-t border-border pt-4 text-sm text-muted-foreground" aria-live="polite"><span>Compléments par plat</span><span>+ {money(supplements)}</span></p>
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-display text-2xl uppercase">Quantité</h2>
             <div className="flex items-center gap-3 rounded-full border border-border p-1">

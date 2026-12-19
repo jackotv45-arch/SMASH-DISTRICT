@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowLeft, Check, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
-import { ORDER_ITEMS as MENU_ITEMS } from "@/data/menu";
-import { FREE_DELIVERY, ORDER_KEY, deliveryCost, money, priceOf, useCart, type Order } from "@/lib/cart";
+import { cartProducts } from "@/lib/customization";
+import { FREE_DELIVERY, ORDER_KEY, deliveryCost, money, useCart, type Order } from "@/lib/cart";
 import { DripMark } from "./Drip";
 import { SITE } from "@/data/site";
 
@@ -40,7 +40,7 @@ function Summary({ subtotal, showLines = false, action }: { subtotal: number; sh
       {showLines && <a href="/panier" className="text-sm font-semibold text-primary">Modifier</a>}
     </div>
     {showLines ? <ul className="mb-5 space-y-3 border-b border-border pb-5">
-      {MENU_ITEMS.filter((item) => cart[item.id]).map((item) => <li key={item.id} className="flex justify-between gap-3 text-sm"><span><b className="text-primary">{cart[item.id]} ×</b> {item.name}</span><span>{money(priceOf(item.id) * (cart[item.id] ?? 0))}</span></li>)}
+      {cartProducts(cart).map((item) => <li key={item.id} className="flex justify-between gap-3 text-sm"><span><b className="text-primary">{item.quantity} ×</b> {item.name}{item.details.length > 0 && <small className="mt-1 block text-muted-foreground">{item.details.join(" · ")}</small>}</span><span className="shrink-0">{money(item.unitPrice * item.quantity)}</span></li>)}
     </ul> : <div className="mb-5">
       <p className="mb-3 text-sm text-muted-foreground">{subtotal >= FREE_DELIVERY ? "Livraison offerte !" : `Plus que ${money(FREE_DELIVERY - subtotal)} pour la livraison offerte.`}</p>
       <progress aria-label="Progression vers la livraison offerte" max={FREE_DELIVERY} value={Math.min(subtotal, FREE_DELIVERY)} className="h-2 w-full accent-primary" />
@@ -59,12 +59,12 @@ export function CartPage() {
   return <Page step={0} title="Votre panier">{!ready ? <p>Chargement…</p> : !subtotal ? <EmptyCart /> :
     <div className={columns}>
       <div>
-        <ul className="divide-y divide-border border-y border-border">{MENU_ITEMS.filter((item) => cart[item.id]).map((item) => {
-          const qty = cart[item.id] ?? 0;
+        <ul className="divide-y divide-border border-y border-border">{cartProducts(cart).map((item) => {
+          const qty = item.quantity;
           return <li key={item.id} className="flex gap-4 py-5 sm:gap-5">
-            <img src={item.image} alt="" className="h-28 w-24 shrink-0 rounded-2xl object-cover sm:h-32 sm:w-28" />
+            <img src={item.base.image} alt="" className="h-28 w-24 shrink-0 rounded-2xl object-cover sm:h-32 sm:w-28" />
             <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
-              <div className="flex flex-wrap items-start justify-between gap-2"><div><h2 className="font-display text-2xl uppercase">{item.name}</h2><p className="text-xs text-muted-foreground">{money(priceOf(item.id))} l’unité</p></div><strong className="font-display text-2xl text-primary">{money(priceOf(item.id) * qty)}</strong></div>
+              <div className="flex flex-wrap items-start justify-between gap-2"><div><h2 className="font-display text-2xl uppercase">{item.name}</h2><p className="text-xs text-muted-foreground">{money(item.unitPrice)} l’unité</p>{item.details.map((detail) => <p key={detail} className="text-sm text-muted-foreground">{detail}</p>)}</div><strong className="font-display text-2xl text-primary">{money(item.unitPrice * qty)}</strong></div>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-3">
                   <button type="button" aria-label={`Retirer un ${item.name}`} onClick={() => setQuantity(item.id, qty - 1)} className="grid size-10 place-items-center rounded-full border border-border"><Minus className="size-4" /></button>
@@ -95,7 +95,7 @@ export function DeliveryPage() {
       number: `SD-${Date.now().toString(36).toUpperCase()}`, name: read("name"), phone: read("phone"), address: read("address"),
       city: `${read("postalCode")} ${read("city")}`, extra: read("extra"), notes: read("notes"),
       payment: read("payment") === "Carte" ? "Carte" : "Espèces",
-      lines: MENU_ITEMS.filter((item) => cart[item.id]).map((item) => ({ id: item.id, name: item.name, qty: cart[item.id] ?? 0, price: priceOf(item.id) })),
+      lines: cartProducts(cart).map((item) => ({ id: item.id, name: item.name, qty: item.quantity, price: item.unitPrice, details: item.details })),
       subtotal, fee: deliveryCost(subtotal),
     };
     try { sessionStorage.setItem(ORDER_KEY, JSON.stringify(order)); } catch { setError("Impossible d’enregistrer le récapitulatif dans ce navigateur."); return; }
@@ -145,7 +145,7 @@ export function ConfirmationPage() {
     <div className="max-w-2xl space-y-6">
       <div className="rounded-3xl bg-card p-6"><Check className="mb-3 size-8 text-primary" /><h2 className="font-display text-3xl uppercase">Commande {order.number}</h2><p className="mt-2 text-muted-foreground">Récapitulatif enregistré sur cet appareil.</p></div>
       <div><h2 className="font-display text-2xl uppercase">Livraison</h2><p>{order.name}</p><p>{order.address}, {order.city}</p>{order.extra && <p>{order.extra}</p>}<p>Paiement à la livraison · {order.payment}</p></div>
-      <ul className="divide-y divide-border">{order.lines.map((line) => <li key={line.id} className="flex justify-between py-3"><span>{line.qty} × {line.name}</span><span>{money(line.qty * line.price)}</span></li>)}</ul>
+      <ul className="divide-y divide-border">{order.lines.map((line) => <li key={line.id} className="flex justify-between gap-3 py-3"><span>{line.qty} × {line.name}{line.details?.map((detail) => <small key={detail} className="block text-muted-foreground">{detail}</small>)}</span><span>{money(line.qty * line.price)}</span></li>)}</ul>
       <div className="flex justify-between border-t border-border pt-4 font-bold"><span>Total, livraison comprise ({money(order.fee)})</span><span className="text-primary">{money(order.subtotal + order.fee)}</span></div>
       <a href="/" className={primary}>Retour à l’accueil</a>
     </div>
