@@ -11,10 +11,11 @@ import { ScrollTrigger } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 import { SplitHeading } from "./SplitHeading";
 import { useCart } from "@/lib/cart";
-import { Plus } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 
 function MenuCard({ item, index }: { item: MenuItem; index: number }) {
-  const { add } = useCart();
+  const { add, cart } = useCart();
+  const quantity = cart[item.id] ?? 0;
   const reduce = useReducedMotion();
   const rx = useMotionValue(0);
   const ry = useMotionValue(0);
@@ -77,8 +78,8 @@ function MenuCard({ item, index }: { item: MenuItem; index: number }) {
           </div>
         </div>
         <p className="mt-4 px-1 text-sm text-muted-foreground md:text-base">{item.description}</p>
-        <button type="button" onClick={() => add(item.id)} aria-label={`Ajouter ${item.name} au panier`} className="mt-3 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 font-bold text-primary-foreground hover:brightness-110 active:scale-95">
-          <Plus className="size-4" /> Ajouter
+        <button type="button" onClick={() => add(item.id)} aria-label={`Ajouter ${item.name} au panier`} className={cn("mt-3 inline-flex items-center gap-2 rounded-full border px-5 py-2.5 font-semibold active:scale-95", quantity ? "border-border text-cream hover:border-primary" : "border-primary bg-primary text-primary-foreground hover:brightness-110")}>
+          {quantity ? <><Check className="size-4" /> Ajouté · {quantity}</> : <><Plus className="size-4" /> Ajouter</>}
         </button>
       </motion.article>
     </motion.li>

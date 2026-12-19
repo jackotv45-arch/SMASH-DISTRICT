@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { createPortal } from "react-dom";
 import { Menu, ShoppingBag, X } from "lucide-react";
 import { NAV_LINKS, SITE } from "@/data/site";
 import { useCart } from "@/lib/cart";
@@ -9,6 +10,19 @@ import { MeltButton } from "./MeltButton";
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const navigateFromMenu = (event: MouseEvent<HTMLAnchorElement>, hash: string) => {
+    setOpen(false);
+    if (window.location.pathname !== "/" || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const target = document.getElementById(hash.slice(1));
+    if (!target) return;
+    event.preventDefault();
+    window.requestAnimationFrame(() => {
+      window.history.pushState(null, "", hash);
+      target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    });
+  };
   const { count } = useCart();
   useEffect(() => {
     const update = () => setScrolled(window.scrollY > 40);
@@ -18,15 +32,31 @@ export function Header() {
   }, []);
   useEffect(() => {
     if (!open) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    const body = document.body;
+    const previous = { position: body.style.position, top: body.style.top, width: body.style.width, overflow: body.style.overflow };
+    const scrollY = window.scrollY;
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.width = "100%";
+    body.style.overflow = "hidden";
+    panel.current?.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+      if (e.key !== "Tab") return;
+      const controls = panel.current?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])");
+      if (!controls?.length) return;
+      const first = controls[0], last = controls[controls.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+    };
     const desktop = window.matchMedia("(min-width: 1024px)");
     const onResize = () => { if (desktop.matches) setOpen(false); };
     window.addEventListener("keydown", onKey);
     desktop.addEventListener("change", onResize);
     return () => {
-      document.body.style.overflow = previous;
+      Object.assign(body.style, previous);
+      window.scrollTo(0, scrollY);
+      trigger.current?.focus({ preventScroll: true });
       window.removeEventListener("keydown", onKey);
       desktop.removeEventListener("change", onResize);
     };
@@ -45,17 +75,25 @@ export function Header() {
         <div className="flex items-center gap-2">
           <MeltButton href="/#livraison" size="md" className="hidden sm:inline-flex">Se faire livrer</MeltButton>
           <a href="/panier" aria-label={`Panier, ${count} articles`} className="relative grid size-11 place-items-center rounded-full border border-border text-cream hover:border-primary">
-            <ShoppingBag className="size-5" /><span className="absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-primary px-1 text-xs font-bold text-primary-foreground">{count}</span>
+            <ShoppingBag className="size-5" />{count > 0 && <span className="absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-ketchup px-1 text-xs font-bold text-ketchup-foreground">{count}</span>}
           </a>
-          <button type="button" className="grid size-11 place-items-center rounded-full border border-border lg:hidden" aria-expanded={open} aria-controls="menu-mobile" aria-label={open ? "Fermer le menu" : "Ouvrir le menu"} onClick={() => setOpen(!open)}>
+          <button ref={trigger} type="button" className="grid size-11 place-items-center rounded-full border border-border lg:hidden" aria-expanded={open} aria-controls="menu-mobile" aria-label="Ouvrir le menu" onClick={() => setOpen(true)}>
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
         </div>
       </div>
-      {open && <nav id="menu-mobile" aria-label="Navigation mobile" className="absolute top-full right-0 left-0 h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain bg-background px-5 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:h-[calc(100dvh-5rem)] lg:hidden">
-        <ul>{NAV_LINKS.map((l, i) => <li key={l.href} className="border-b border-border"><a href={`/${l.href}`} onClick={() => setOpen(false)} className="flex items-baseline justify-between py-4 font-display text-4xl uppercase sm:text-5xl">{l.label}<span className="font-sans text-sm text-primary">0{i + 1}</span></a></li>)}</ul>
-        <a href="/panier" className="mt-5 block rounded-full bg-primary px-6 py-3 text-center font-bold text-primary-foreground">Voir mon panier · {count}</a>
-      </nav>}
+      {open && typeof document !== "undefined" && createPortal(
+        <div ref={panel} id="menu-mobile" role="dialog" aria-modal="true" aria-label="Menu mobile" className="fixed inset-0 z-[1000] flex h-dvh flex-col overflow-hidden bg-background text-cream pt-[env(safe-area-inset-top)]">
+          <div className="flex h-16 shrink-0 items-center justify-between border-b border-border px-4 md:h-20 md:px-10">
+            <a href="/#top" onClick={(event) => navigateFromMenu(event, "#top")} className="flex items-center gap-2 font-display text-2xl uppercase"><DripMark className="size-7 text-primary" />{SITE.name}</a>
+            <button type="button" aria-label="Fermer le menu" onClick={() => setOpen(false)} className="grid size-11 place-items-center rounded-full border border-border"><X className="size-5" /></button>
+          </div>
+          <nav aria-label="Navigation mobile" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:px-10">
+            <ul>{NAV_LINKS.map((l, i) => <li key={l.href} className="border-b border-border"><a href={`/${l.href}`} onClick={(event) => navigateFromMenu(event, l.href)} className="flex items-baseline justify-between gap-3 py-5 font-display text-[clamp(2rem,9vw,3rem)] leading-none uppercase">{l.label}<span className="font-sans text-sm text-primary">0{i + 1}</span></a></li>)}</ul>
+            <a href="/panier" onClick={() => setOpen(false)} className="mt-6 flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 font-bold text-primary-foreground"><ShoppingBag className="size-5" /> Voir mon panier · {count}</a>
+          </nav>
+        </div>, document.body
+      )}
     </header>
   );
 }
