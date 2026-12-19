@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowLeft, Check, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
-import { MENU_ITEMS } from "@/data/menu";
+import { ORDER_ITEMS as MENU_ITEMS } from "@/data/menu";
 import { FREE_DELIVERY, ORDER_KEY, deliveryCost, money, priceOf, useCart, type Order } from "@/lib/cart";
 import { DripMark } from "./Drip";
 import { SITE } from "@/data/site";

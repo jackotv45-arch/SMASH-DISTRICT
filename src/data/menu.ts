@@ -11,12 +11,31 @@ export interface MenuItem {
   tag?: string;
 }
 
-export const MENU_FILTERS: { id: "all" | MenuCategory; label: string }[] = [
+export type MenuFilter = "all" | "beef" | "chicken" | "sides" | "shakes";
+export const MENU_FILTERS: { id: MenuFilter; label: string }[] = [
   { id: "all", label: "Tout" },
-  { id: "burgers", label: "Burgers" },
-  { id: "extras", label: "À côté & douceurs" },
+  { id: "beef", label: "Burgers" },
+  { id: "chicken", label: "Chicken" },
+  { id: "sides", label: "Sides" },
+  { id: "shakes", label: "Milkshakes" },
 ];
 
+export const MENU_GROUPS: Record<string, Exclude<MenuFilter, "all">> = {
+  distric: "beef", brasier: "beef", croustillant: "chicken",
+  tenders: "chicken", frites: "sides", milkshake: "shakes",
+};
+export const ALLERGEN_HINTS: Record<string, string> = {
+  distric: "Gluten, lait. La sauce peut aussi contenir des œufs ou de la moutarde.",
+  brasier: "Gluten, lait. Vérifier la composition de la sauce et du pepper jack.",
+  croustillant: "Gluten, œufs, moutarde. Vérifier la marinade et la panure.",
+  frites: "Lait. Vérifier la sauce cheddar et les traces liées à la cuisson.",
+  tenders: "Gluten, œufs possibles. Vérifier la panure et le dip.",
+  milkshake: "Lait, gluten possibles. Vérifier la composition du biscuit.",
+};
+export const EXTRA_CENTS = 300;
+export const supportsExtra = (id: string) => id === "distric" || id === "brasier";
+export const extraId = (id: string) => `${id}-supplement`;
+export const centsFromPrice = (price: string) => Math.round(Number(price.replace(/[^\d,]/g, "").replace(",", ".")) * 100);
 export const MENU_ITEMS: MenuItem[] = [
   {
     id: "distric",
@@ -76,3 +95,12 @@ export const MENU_ITEMS: MenuItem[] = [
     tag: "Nouveau",
   },
 ];
+
+export const ORDER_ITEMS: MenuItem[] = [
+  ...MENU_ITEMS,
+  ...MENU_ITEMS.filter((item) => supportsExtra(item.id)).map((item) => ({
+    ...item, id: extraId(item.id), name: `${item.name} + steak & cheddar`,
+    price: new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format((centsFromPrice(item.price) + EXTRA_CENTS) / 100),
+  })),
+];
+
