@@ -1,7 +1,9 @@
+import { formatXaf, FREE_DELIVERY_XAF } from "./pricing";
+
 export const SITE = {
   name: "SMASH DISTRIC",
   tagline: "Smash burgers livrés chauds",
-  address: ["12 rue des Braises", "75011 Paris"],
+  address: ["Boulevard de l’Indépendance", "Libreville, Gabon"],
   hours: [
     { days: "Lundi – jeudi", time: "11h30 – 23h00" },
     { days: "Vendredi – samedi", time: "11h30 – 01h00" },
@@ -56,6 +58,6 @@ export const DELIVERY_STEPS = [
 export const DELIVERY_FACTS = [
   "25 min en moyenne",
   "Rayon de 5 km",
-  "Offerte dès 25 €",
+  `Offerte dès ${formatXaf(FREE_DELIVERY_XAF)}`,
   "7 jours sur 7",
 ] as const;

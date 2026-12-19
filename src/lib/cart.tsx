@@ -1,10 +1,11 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { resolveProduct } from "@/lib/customization";
+import { DELIVERY_FEE_XAF, FREE_DELIVERY_XAF, formatXaf } from "@/data/pricing";
 
 type Cart = Record<string, number>;
-export const FREE_DELIVERY = 2500;
-export const DELIVERY_FEE = 290;
-export const money = (cents: number) => new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(cents / 100);
+export const FREE_DELIVERY = FREE_DELIVERY_XAF;
+export const DELIVERY_FEE = DELIVERY_FEE_XAF;
+export const money = formatXaf;
 export const priceOf = (id: string) => resolveProduct(id)?.unitPrice ?? 0;
 export const deliveryCost = (subtotal: number) => subtotal === 0 || subtotal >= FREE_DELIVERY ? 0 : DELIVERY_FEE;
 const KEY = "smash-distric-cart-v1";
@@ -62,4 +63,4 @@ export type Order = {
   lines: { id: string; name: string; qty: number; price: number; details?: string[] }[]; subtotal: number; fee: number;
   extra?: string; notes?: string;
 };
-export const ORDER_KEY = "smash-distric-last-order-v1";
+export const ORDER_KEY = "smash-distric-last-order-xaf-v1";

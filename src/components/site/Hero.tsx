@@ -141,7 +141,7 @@ export function Hero() {
           className="mb-5 flex items-center gap-3 text-xs font-semibold tracking-[0.25em] text-cream/80 uppercase md:text-sm"
         >
           <span className="h-px w-10 bg-primary" />
-          Smash burgers · Paris 11
+          Smash burgers · Libreville
         </p>
         <h1 className="font-display text-[clamp(3.6rem,13.5vw,11rem)] leading-[0.92] uppercase">
           {LINES.map((l) => (

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Minus, Plus } from "lucide-react";
-import { MENU_FILTERS, MENU_GROUPS, MENU_ITEMS, type MenuFilter, type MenuItem } from "@/data/menu";
+import { EXTRA_XAF, MENU_FILTERS, MENU_GROUPS, MENU_ITEMS, type MenuFilter, type MenuItem } from "@/data/menu";
+import { formatXaf } from "@/data/pricing";
 import { ScrollTrigger } from "@/lib/gsap";
 import { useCart } from "@/lib/cart";
 import { cn } from "@/lib/utils";
@@ -76,7 +77,7 @@ export function MenuSection({ fullPage = false }: { fullPage?: boolean }) {
           {items.map((item) => <motion.li key={item.id} initial={reduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}><MenuCard item={item} /></motion.li>)}
         </AnimatePresence>
       </ul>
-      {fullPage ? <p className="mt-10 text-sm text-muted-foreground">Prix TTC. Supplément steak + cheddar sur les burgers de bœuf : 3 €.</p> : <div className="mt-10 text-center">
+      {fullPage ? <p className="mt-10 text-sm text-muted-foreground">Prix TTC. Supplément steak + cheddar sur les burgers de bœuf : {formatXaf(EXTRA_XAF)}.</p> : <div className="mt-10 text-center">
         <a href="/carte" className="inline-flex items-center gap-3 rounded-full bg-primary px-7 py-4 font-display text-xl uppercase text-primary-foreground hover:brightness-110">Découvrir toute la carte <ArrowUpRight className="size-5" /></a>
       </div>}
     </div>

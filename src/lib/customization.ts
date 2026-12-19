@@ -1,7 +1,8 @@
-import { MENU_ITEMS, ORDER_ITEMS, centsFromPrice, type MenuItem } from "@/data/menu";
+import { MENU_ITEMS, ORDER_ITEMS, type MenuItem } from "@/data/menu";
+import { xafFromPrice } from "@/data/pricing";
 
 type Ingredient = { id: string; label: string; removable: boolean };
-type Extra = { id: string; label: string; cents: number };
+type Extra = { id: string; label: string; amount: number };
 export type Configuration = { removed: string[]; extras: Record<string, number> };
 const ingredient = (id: string, label: string, removable = true): Ingredient => ({ id, label, removable });
 const bread = ingredient("pain", "Pain brioché");
@@ -20,17 +21,17 @@ export const INGREDIENTS: Record<string, Ingredient[]> = {
   milkshake: [ingredient("vanille", "Base vanille"), ingredient("caramel", "Caramel beurre salé"), ingredient("biscuit", "Éclats de biscuit")],
 };
 // Tarifs proposés, modifiables avant la mise en vente.
-const steak: Extra = { id: "steak", label: "Steak supplémentaire", cents: 200 };
-const cheddar: Extra = { id: "cheddar", label: "Cheddar supplémentaire", cents: 100 };
-const houseSauce: Extra = { id: "sauce", label: "Sauce maison supplémentaire", cents: 50 };
-const onions: Extra = { id: "oignons", label: "Oignons croustillants", cents: 50 };
+const steak: Extra = { id: "steak", label: "Steak supplémentaire", amount: 1300 };
+const cheddar: Extra = { id: "cheddar", label: "Cheddar supplémentaire", amount: 700 };
+const houseSauce: Extra = { id: "sauce", label: "Sauce maison supplémentaire", amount: 300 };
+const onions: Extra = { id: "oignons", label: "Oignons croustillants", amount: 300 };
 export const EXTRAS: Record<string, Extra[]> = {
   distric: [steak, cheddar, houseSauce, onions],
-  brasier: [steak, cheddar, onions, { id: "sauce-piment", label: "Sauce piment fumé supplémentaire", cents: 50 }],
-  croustillant: [houseSauce, onions, { id: "miel-moutarde", label: "Sauce miel-moutarde supplémentaire", cents: 50 }],
-  frites: [{ id: "sauce-cheddar", label: "Sauce cheddar supplémentaire", cents: 100 }, houseSauce],
-  tenders: [{ id: "barbecue", label: "Dip barbecue supplémentaire", cents: 50 }, houseSauce],
-  milkshake: [{ id: "caramel", label: "Caramel supplémentaire", cents: 50 }, { id: "biscuit", label: "Biscuit supplémentaire", cents: 50 }],
+  brasier: [steak, cheddar, onions, { id: "sauce-piment", label: "Sauce piment fumé supplémentaire", amount: 300 }],
+  croustillant: [houseSauce, onions, { id: "miel-moutarde", label: "Sauce miel-moutarde supplémentaire", amount: 300 }],
+  frites: [{ id: "sauce-cheddar", label: "Sauce cheddar supplémentaire", amount: 700 }, houseSauce],
+  tenders: [{ id: "barbecue", label: "Dip barbecue supplémentaire", amount: 300 }, houseSauce],
+  milkshake: [{ id: "caramel", label: "Caramel supplémentaire", amount: 300 }, { id: "biscuit", label: "Biscuit supplémentaire", amount: 300 }],
 };
 export const emptyConfig = (): Configuration => ({ removed: [], extras: {} });
 export function configId(baseId: string, config: Configuration) {
@@ -40,14 +41,14 @@ export function configId(baseId: string, config: Configuration) {
   return `cfg~${baseId}~${removed.join(",")}~${extras.map(([id, n]) => `${id}:${n}`).join(",")}`;
 }
 export function extraCost(baseId: string, config: Configuration) {
-  return Object.entries(config.extras).reduce((sum, [id, qty]) => sum + (EXTRAS[baseId]?.find((extra) => extra.id === id)?.cents ?? 0) * qty, 0);
+  return Object.entries(config.extras).reduce((sum, [id, qty]) => sum + (EXTRAS[baseId]?.find((extra) => extra.id === id)?.amount ?? 0) * qty, 0);
 }
 export type ResolvedProduct = { id: string; base: MenuItem; name: string; unitPrice: number; details: string[] };
 export function resolveProduct(id: string): ResolvedProduct | null {
   const legacy = ORDER_ITEMS.find((item) => item.id === id);
   if (legacy) {
     const base = MENU_ITEMS.find((item) => item.id === id) ?? MENU_ITEMS.find((item) => `${item.id}-supplement` === id);
-    return base ? { id, base, name: legacy.name, unitPrice: centsFromPrice(legacy.price), details: [] } : null;
+    return base ? { id, base, name: legacy.name, unitPrice: xafFromPrice(legacy.price), details: [] } : null;
   }
   const [prefix, baseId, removedRaw, extrasRaw, ...rest] = id.split("~");
   if (prefix !== "cfg" || !baseId || removedRaw === undefined || extrasRaw === undefined || rest.length) return null;
@@ -68,7 +69,7 @@ export function resolveProduct(id: string): ResolvedProduct | null {
     ...removed.map((key) => `Sans ${INGREDIENTS[baseId]?.find((i) => i.id === key)?.label.toLowerCase()}`),
     ...Object.entries(extras).map(([key, qty]) => `${qty} × ${EXTRAS[baseId]?.find((e) => e.id === key)?.label}`),
   ];
-  return { id, base, name: base.name, unitPrice: centsFromPrice(base.price) + extraCost(baseId, config), details };
+  return { id, base, name: base.name, unitPrice: xafFromPrice(base.price) + extraCost(baseId, config), details };
 }
 export function cartProducts(cart: Record<string, number>) {
   return Object.entries(cart).flatMap(([id, quantity]) => {

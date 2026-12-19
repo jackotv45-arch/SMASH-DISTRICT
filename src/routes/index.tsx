@@ -12,7 +12,7 @@ import { VisitSection } from "@/components/site/VisitSection";
 import { CartBar } from "@/components/site/CartBar";
 import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
-const TITLE = "SMASH DISTRIC — Smash burgers livrés chauds à Paris";
+const TITLE = "SMASH DISTRIC — Smash burgers livrés chauds à Libreville";
 const DESCRIPTION =
   "Smash burgers saisis à la commande, cheddar fondant et pain brioché. Livrés chez vous en 25 minutes, encore fumants.";
 

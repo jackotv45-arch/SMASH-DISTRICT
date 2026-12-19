@@ -92,10 +92,10 @@ export function DeliveryPage() {
     if (!subtotal) return;
     const data = new FormData(event.currentTarget);
     const read = (key: string) => String(data.get(key) ?? "").trim();
-    if (!["name", "phone", "address", "postalCode", "city"].every((key) => read(key))) { setError("Merci de compléter les champs obligatoires."); return; }
+    if (!["name", "phone", "address", "city"].every((key) => read(key))) { setError("Merci de compléter les champs obligatoires."); return; }
     const order: Order = {
       number: `SD-${Date.now().toString(36).toUpperCase()}`, name: read("name"), phone: read("phone"), address: read("address"),
-      city: `${read("postalCode")} ${read("city")}`, extra: read("extra"), notes: read("notes"),
+      city: [read("postalCode"), read("city")].filter(Boolean).join(" "), extra: read("extra"), notes: read("notes"),
       payment: read("payment") === "Carte" ? "Carte" : "Espèces",
       lines: cartProducts(cart).map((item) => ({ id: item.id, name: item.name, qty: item.quantity, price: item.unitPrice, details: item.details })),
       subtotal, fee: deliveryCost(subtotal),
@@ -111,15 +111,15 @@ export function DeliveryPage() {
         <fieldset><legend className="mb-4 font-display text-2xl uppercase">Vos coordonnées</legend>
           <div className="grid gap-4 sm:grid-cols-2">
             <label>Prénom et nom<input className={field} name="name" autoComplete="name" required /></label>
-            <label>Téléphone<input className={field} name="phone" type="tel" placeholder="06 12 34 56 78" autoComplete="tel" required /></label>
+            <label>Téléphone<input className={field} name="phone" type="tel" placeholder="+241 …" autoComplete="tel" required /></label>
           </div>
         </fieldset>
         <fieldset className="space-y-4"><legend className="mb-4 font-display text-2xl uppercase">Adresse de livraison</legend>
           <label className="block">Numéro et rue<input className={field} name="address" autoComplete="street-address" required /></label>
           <label className="block">Bâtiment, étage, digicode <span className="text-muted-foreground">(facultatif)</span><input className={field} name="extra" autoComplete="address-line2" /></label>
           <div className="grid gap-4 sm:grid-cols-2">
-            <label>Code postal<input className={field} name="postalCode" autoComplete="postal-code" required /></label>
-            <label>Ville<input className={field} name="city" autoComplete="address-level2" required /></label>
+            <label>Code postal <span className="text-muted-foreground">(facultatif)</span><input className={field} name="postalCode" autoComplete="postal-code" /></label>
+            <label>Ville<input className={field} name="city" defaultValue="Libreville" autoComplete="address-level2" required /></label>
           </div>
           <label className="block">Message pour le livreur <span className="text-muted-foreground">(facultatif)</span><textarea className={field} name="notes" rows={3} /></label>
         </fieldset>

@@ -73,7 +73,7 @@ export function ProductDetails({ item }: { item: MenuItem }) {
             <div className="space-y-2">{EXTRAS[item.id]?.map((extra) => {
               const count = config.extras[extra.id] ?? 0;
               return <div key={extra.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4">
-                <div className="min-w-28 flex-1"><p className="font-semibold">{extra.label}</p><p className="text-sm text-primary">+ {money(extra.cents)}</p></div>
+                <div className="min-w-28 flex-1"><p className="font-semibold">{extra.label}</p><p className="text-sm text-primary">+ {money(extra.amount)}</p></div>
                 <div className="flex items-center gap-2 rounded-full border border-border p-1">
                   <button type="button" disabled={!count} aria-label={`Retirer ${extra.label}`} onClick={() => changeExtra(extra.id, count - 1)} className="grid size-9 place-items-center rounded-full disabled:opacity-35"><Minus className="size-4" /></button>
                   <span className="min-w-4 text-center">{count}</span>

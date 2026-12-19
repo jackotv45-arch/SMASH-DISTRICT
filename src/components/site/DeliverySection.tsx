@@ -1,5 +1,6 @@
 import { Bike, Flame, MousePointerClick } from "lucide-react";
 import { DELIVERY_FACTS, DELIVERY_STEPS } from "@/data/site";
+import { formatXaf, FREE_DELIVERY_XAF } from "@/data/pricing";
 import { Drip } from "./Drip";
 import { Magnetic } from "./Magnetic";
 import { MeltButton } from "./MeltButton";
@@ -60,7 +61,7 @@ export function DeliverySection() {
           className="mt-12 flex flex-col gap-6 md:mt-16 md:flex-row md:items-center md:justify-between"
         >
           <p className="max-w-lg text-lg text-cream/90">
-            Choisissez vos burgers, on s'occupe du reste. Livraison offerte dès 25 € de commande.
+            Choisissez vos burgers, on s'occupe du reste. Livraison offerte dès {formatXaf(FREE_DELIVERY_XAF)} de commande.
           </p>
           <Magnetic>
             <MeltButton href="#carte" variant="cheddar">
