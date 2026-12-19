@@ -162,7 +162,7 @@ export function Hero() {
             <Magnetic>
               <MeltButton href="#livraison">Se faire livrer</MeltButton>
             </Magnetic>
-            <MeltButton href="#carte" variant="outline">
+              <MeltButton href="/carte" variant="outline">
               Voir la carte
             </MeltButton>
           </div>
