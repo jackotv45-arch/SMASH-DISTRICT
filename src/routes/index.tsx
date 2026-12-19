@@ -9,6 +9,7 @@ import { Loader } from "@/components/site/Loader";
 import { Marquee } from "@/components/site/Marquee";
 import { MenuSection } from "@/components/site/MenuSection";
 import { VisitSection } from "@/components/site/VisitSection";
+import { CartBar } from "@/components/site/CartBar";
 import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 const TITLE = "SMASH DISTRIC — Smash burgers livrés chauds à Paris";
@@ -100,6 +101,7 @@ function Index() {
         <VisitSection />
       </main>
       <Footer />
+      <CartBar />
     </div>
   );
 }

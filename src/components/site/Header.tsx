@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { Menu, X } from "lucide-react";
+import { Menu, ShoppingBag, X } from "lucide-react";
 import { NAV_LINKS, SITE } from "@/data/site";
+import { useCart } from "@/lib/cart";
 import { cn } from "@/lib/utils";
 import { DripMark } from "./Drip";
 import { MeltButton } from "./MeltButton";
@@ -9,114 +9,53 @@ import { MeltButton } from "./MeltButton";
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-
+  const { count } = useCart();
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const update = () => setScrolled(window.scrollY > 40);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
   }, []);
-
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const onResize = () => { if (desktop.matches) setOpen(false); };
     window.addEventListener("keydown", onKey);
+    desktop.addEventListener("change", onResize);
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = previous;
       window.removeEventListener("keydown", onKey);
+      desktop.removeEventListener("change", onResize);
     };
   }, [open]);
-
   return (
-    <header
-      className={cn(
-        "fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter,border-color] duration-300",
-        scrolled || open
-          ? "border-b border-border bg-background/80 backdrop-blur-md"
-          : "border-b border-transparent",
-      )}
-    >
-      <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-5 md:h-20 md:px-10">
-        <a
-          href="#top"
-          className="flex shrink-0 items-center gap-2 font-display text-2xl tracking-wide uppercase"
-          onClick={() => setOpen(false)}
-        >
-          <DripMark className="size-7 text-primary" />
-          {SITE.name}
+    <header className={cn("fixed inset-x-0 top-0 z-50 border-b border-transparent", open ? "border-border bg-background" : scrolled ? "border-border bg-background/95 backdrop-blur-md" : "bg-background/40")}>
+      <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-2 px-4 md:h-20 md:gap-4 md:px-10">
+        <a href="/#top" onClick={() => setOpen(false)} className="flex shrink-0 items-center gap-1.5 font-display text-xl tracking-wide uppercase sm:gap-2 sm:text-2xl">
+          <DripMark className="size-6 text-primary sm:size-7" />{SITE.name}
         </a>
-
         <nav aria-label="Navigation principale" className="hidden lg:block">
           <ul className="flex items-center gap-9 text-sm font-medium">
-            {NAV_LINKS.map((l) => (
-              <li key={l.href}>
-                <a
-                  href={l.href}
-                  className="relative py-2 text-cream/80 transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 hover:text-cream hover:after:scale-x-100"
-                >
-                  {l.label}
-                </a>
-              </li>
-            ))}
+            {NAV_LINKS.map((l) => <li key={l.href}><a href={`/${l.href}`} className="text-cream/80 hover:text-primary">{l.label}</a></li>)}
           </ul>
         </nav>
-
         <div className="flex items-center gap-2">
-          <MeltButton href="#livraison" size="md" className="hidden sm:inline-flex">
-            Se faire livrer
-          </MeltButton>
-          <button
-            type="button"
-            className="grid size-11 place-items-center rounded-full border border-border lg:hidden"
-            aria-expanded={open}
-            aria-controls="menu-mobile"
-            aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
-            onClick={() => setOpen((v) => !v)}
-          >
+          <MeltButton href="/#livraison" size="md" className="hidden sm:inline-flex">Se faire livrer</MeltButton>
+          <a href="/panier" aria-label={`Panier, ${count} articles`} className="relative grid size-11 place-items-center rounded-full border border-border text-cream hover:border-primary">
+            <ShoppingBag className="size-5" /><span className="absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-primary px-1 text-xs font-bold text-primary-foreground">{count}</span>
+          </a>
+          <button type="button" className="grid size-11 place-items-center rounded-full border border-border lg:hidden" aria-expanded={open} aria-controls="menu-mobile" aria-label={open ? "Fermer le menu" : "Ouvrir le menu"} onClick={() => setOpen(!open)}>
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
         </div>
       </div>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            id="menu-mobile"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-x-0 top-16 bottom-0 flex flex-col justify-between overflow-y-auto bg-background px-5 pt-8 pb-10 md:top-20 lg:hidden"
-          >
-            <nav aria-label="Navigation mobile">
-              <ul className="flex flex-col">
-                {NAV_LINKS.map((l, i) => (
-                  <motion.li
-                    key={l.href}
-                    initial={{ opacity: 0, y: 24 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.05 + i * 0.06, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                    className="border-b border-border"
-                  >
-                    <a
-                      href={l.href}
-                      onClick={() => setOpen(false)}
-                      className="flex items-baseline justify-between py-5 font-display text-5xl uppercase"
-                    >
-                      {l.label}
-                      <span className="font-sans text-sm text-primary">0{i + 1}</span>
-                    </a>
-                  </motion.li>
-                ))}
-              </ul>
-            </nav>
-            <MeltButton href="#livraison" onClick={() => setOpen(false)} className="mt-8 w-full">
-              Se faire livrer
-            </MeltButton>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {open && <nav id="menu-mobile" aria-label="Navigation mobile" className="absolute top-full right-0 left-0 h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain bg-background px-5 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:h-[calc(100dvh-5rem)] lg:hidden">
+        <ul>{NAV_LINKS.map((l, i) => <li key={l.href} className="border-b border-border"><a href={`/${l.href}`} onClick={() => setOpen(false)} className="flex items-baseline justify-between py-4 font-display text-4xl uppercase sm:text-5xl">{l.label}<span className="font-sans text-sm text-primary">0{i + 1}</span></a></li>)}</ul>
+        <a href="/panier" className="mt-5 block rounded-full bg-primary px-6 py-3 text-center font-bold text-primary-foreground">Voir mon panier · {count}</a>
+      </nav>}
     </header>
   );
 }
