@@ -19,12 +19,5 @@ export function Drip({ className }: { className?: string }) {
 }
 
 export function DripMark({ className }: { className?: string }) {
-  return (
-    <svg aria-hidden viewBox="0 0 64 64" className={className}>
-      <path
-        fill="currentColor"
-        d="M10 14h44v14c0 4-3 5-5 5s-4 2-4 6v6a5 5 0 0 1-10 0v-9c0-3-2-4-4-4s-4 1-4 4v16a5 5 0 0 1-10 0V36c0-3-2-4-3-4-2 0-4-1-4-4z"
-      />
-    </svg>
-  );
+  return <img aria-hidden alt="" decoding="async" src="/media/smash-district-logo.webp" className={cn("object-contain", className)} />;
 }

@@ -1,19 +1,31 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Minus, Plus } from "lucide-react";
 import { ALLERGEN_HINTS, MENU_ITEMS, type MenuItem } from "@/data/menu";
 import { money, priceOf, useCart } from "@/lib/cart";
-import { INGREDIENTS, EXTRAS, configId, emptyConfig, extraCost } from "@/lib/customization";
+import { INGREDIENTS, EXTRAS, configId, configurationFromId, emptyConfig, extraCost } from "@/lib/customization";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { ActionFeedback } from "./ActionFeedback";
 
 export function ProductDetails({ item }: { item: MenuItem }) {
-  const { add } = useCart();
+  const { add, setQuantity: setCartQuantity } = useCart();
   const [quantity, setQuantity] = useState(1);
   const [config, setConfig] = useState(emptyConfig);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
   const supplements = extraCost(item.id, config);
   const total = (priceOf(item.id) + supplements) * quantity;
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("edit");
+    const saved = id ? configurationFromId(id) : null;
+    if (!id || (!saved && id !== item.id)) return;
+    if (id !== item.id && !id.startsWith(`cfg~${item.id}~`)) return;
+    setEditingId(id);
+    setConfig(saved ?? emptyConfig());
+    const qty = Number(params.get("qty"));
+    if (Number.isInteger(qty) && qty > 0 && qty <= 99) setQuantity(qty);
+  }, [item.id, setCartQuantity]);
   const toggleIngredient = (id: string, included: boolean) => {
     setConfig((previous) => ({ ...previous, removed: included ? previous.removed.filter((key) => key !== id) : [...previous.removed, id] }));
     setAdded(false);
@@ -27,7 +39,9 @@ export function ProductDetails({ item }: { item: MenuItem }) {
     setAdded(false);
   };
   const addToCart = () => {
-    add(configId(item.id, config), quantity);
+    const nextId = configId(item.id, config);
+    if (editingId) setCartQuantity(editingId, 0);
+    add(nextId, quantity);
     setAdded(true);
   };
   const action = <button type="button" onClick={addToCart} className="press-feedback flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-4 font-display text-xl uppercase text-primary-foreground hover:brightness-110">
@@ -57,7 +71,7 @@ export function ProductDetails({ item }: { item: MenuItem }) {
           </section>
           <section>
             <h2 className="font-display text-3xl uppercase">Mes ingrédients</h2>
-            <p className="mt-1 mb-3 text-sm text-muted-foreground">Décoche les ingrédients que tu souhaites retirer.</p>
+            <p className="mt-1 mb-3 text-sm text-muted-foreground">Décoche les ingrédients à retirer. Le prix se recalcule à chaque choix.</p>
             <div className="grid gap-2 sm:grid-cols-2">
               {(INGREDIENTS[item.id] ?? []).map((ingredient) => {
                 const included = !config.removed.includes(ingredient.id);

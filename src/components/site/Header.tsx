@@ -63,9 +63,9 @@ export function Header() {
     };
   }, [open]);
   return (
-    <header className={cn("fixed inset-x-0 top-0 z-50 border-b border-transparent", open ? "border-border bg-background" : scrolled ? "border-border bg-background/95 backdrop-blur-md" : "bg-background/40")}>
-      <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-2 px-4 md:h-20 md:gap-4 md:px-10">
-        <a href="/#top" onClick={() => setOpen(false)} className="flex shrink-0 items-center gap-1.5 font-display text-xl tracking-wide uppercase sm:gap-2 sm:text-2xl">
+    <header className={cn("site-header fixed inset-x-0 top-0 z-50 border-b border-transparent", open ? "border-border bg-background" : scrolled ? "border-border bg-background/95 backdrop-blur-md" : "bg-background/40")}>
+      <div className="mx-auto flex h-16 max-w-[1800px] items-center justify-between gap-2 px-4 md:h-24 md:gap-4 md:px-10">
+        <a href="/#top" onClick={() => setOpen(false)} className="flex shrink-0 items-center gap-1.5 font-display text-xl tracking-wide uppercase sm:gap-2 sm:text-2xl md:text-3xl">
           <DripMark className="size-6 text-primary sm:size-7" />{SITE.name}
         </a>
         <nav aria-label="Navigation principale" className="hidden lg:block">
@@ -74,7 +74,7 @@ export function Header() {
           </ul>
         </nav>
         <div className="flex items-center gap-2">
-          <MeltButton href="/#livraison" size="md" className="hidden sm:inline-flex">Se faire livrer</MeltButton>
+          <MeltButton href="/carte" size="md" className="hidden sm:inline-flex">Commander</MeltButton>
           <a href="/panier" aria-label={`Panier, ${count} articles`} className="relative grid size-11 place-items-center rounded-full border border-border text-cream hover:border-primary">
             <ShoppingBag className="size-5" />{count > 0 && <span className="absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-ketchup px-1 text-xs font-bold text-ketchup-foreground">{count}</span>}
           </a>

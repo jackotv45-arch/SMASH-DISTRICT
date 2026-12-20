@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cartProducts, configId, resolveProduct } from "@/lib/customization";
+import { cartProducts, configId, configurationFromId, resolveProduct } from "@/lib/customization";
 
 describe("personnalisation", () => {
   it("calcule et conserve les options", () => {
@@ -17,5 +17,12 @@ describe("personnalisation", () => {
     expect(resolveProduct("cfg~distric~~steak:99")).toBeNull();
     expect(resolveProduct("distric")?.unitPrice).toBe(7800);
     expect(resolveProduct("distric-supplement")?.unitPrice).toBe(9800);
+  });
+  it("recharge une composition existante pour l'éditer sans perdre suppléments ni retraits", () => {
+    const original = { removed: ["pickles"], extras: { cheddar: 2 } };
+    const id = configId("distric", original);
+    expect(configurationFromId(id)).toEqual(original);
+    expect(configurationFromId("distric")).toBeNull();
+    expect(configurationFromId("cfg~distric~inconnu~")).toBeNull();
   });
 });

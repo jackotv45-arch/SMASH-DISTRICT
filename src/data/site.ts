@@ -12,7 +12,7 @@ export const SITE = {
 } as const;
 
 export const NAV_LINKS = [
-  { href: "#carte", label: "Voir la carte" },
+  { href: "#carte", label: "La carte" },
   { href: "#savoir-faire", label: "Savoir-faire" },
   { href: "#livraison", label: "Livraison" },
   { href: "#adresse", label: "Nous trouver" },

@@ -34,6 +34,21 @@ export const EXTRAS: Record<string, Extra[]> = {
   milkshake: [{ id: "caramel", label: "Caramel supplémentaire", amount: 300 }, { id: "biscuit", label: "Biscuit supplémentaire", amount: 300 }],
 };
 export const emptyConfig = (): Configuration => ({ removed: [], extras: {} });
+export function configurationFromId(id: string): Configuration | null {
+  if (!id.startsWith("cfg~")) return null;
+  const [prefix, baseId, removedRaw, extrasRaw, ...rest] = id.split("~");
+  if (prefix !== "cfg" || !baseId || removedRaw === undefined || extrasRaw === undefined || rest.length) return null;
+  const removed = removedRaw ? removedRaw.split(",") : [];
+  const extras: Record<string, number> = {};
+  if (extrasRaw) for (const entry of extrasRaw.split(",")) {
+    const [key, value, ...more] = entry.split(":");
+    const qty = Number(value);
+    if (!key || more.length || !Number.isInteger(qty)) return null;
+    extras[key] = qty;
+  }
+  const config = { removed, extras };
+  return configId(baseId, config) === id && resolveProduct(id) ? config : null;
+}
 export function configId(baseId: string, config: Configuration) {
   const removed = [...new Set(config.removed)].sort();
   const extras = Object.entries(config.extras).filter(([, n]) => n > 0).sort(([a], [b]) => a.localeCompare(b));
