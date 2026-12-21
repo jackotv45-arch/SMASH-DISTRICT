@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowLeft, Check, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
-import { cartProducts } from "@/lib/customization";
-import { FREE_DELIVERY, ORDER_KEY, deliveryCost, money, useCart, type Order } from "@/lib/cart";
+import { ORDER_KEY, money, useCart, type Order } from "@/lib/cart";
+import { useRestaurant } from "@/lib/restaurant";
 import { DripMark } from "./Drip";
 import { SITE } from "@/data/site";
 
@@ -32,7 +32,7 @@ function EmptyCart() {
   return <div className="rounded-3xl border border-border p-8 text-center"><ShoppingBag className="mx-auto mb-4 size-10 text-primary" /><p className="mb-5">Ton panier est vide.</p><a href="/carte" className={primary}>Découvrir la carte</a></div>;
 }
 function Summary({ subtotal, showLines = false, action }: { subtotal: number; showLines?: boolean; action?: ReactNode }) {
-  const { cart } = useCart();
+  const { cart, products: cartProducts, deliveryCost, freeDelivery: FREE_DELIVERY } = useCart();
   const fee = deliveryCost(subtotal);
   return <aside className="h-fit rounded-3xl bg-card p-5 md:p-7">
     <div className="mb-5 flex items-center justify-between gap-3">
@@ -57,7 +57,7 @@ function Summary({ subtotal, showLines = false, action }: { subtotal: number; sh
 }
 const columns = "grid items-start gap-7 lg:grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)] lg:gap-10";
 export function CartPage() {
-  const { cart, subtotal, setQuantity, ready } = useCart();
+  const { cart, subtotal, setQuantity, ready, products: cartProducts, hasUnavailable } = useCart();
   return <Page step={0} title="Votre panier">{!ready ? <p>Chargement…</p> : !subtotal ? <EmptyCart /> :
     <div className={columns}>
       <div>
@@ -80,16 +80,17 @@ export function CartPage() {
         })}</ul>
         <a href="/carte" className="mt-5 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary"><ArrowLeft className="size-4" /> Continuer mes achats</a>
       </div>
-      <Summary subtotal={subtotal} action={<a href="/commande" className={primary + " w-full"}>Passer à la livraison</a>} />
+      <Summary subtotal={subtotal} action={hasUnavailable ? <p role="alert" className="text-sm text-primary">Un plat est indisponible. Retirez-le du panier pour continuer.</p> : <a href="/commande" className={primary + " w-full"}>Passer à la livraison</a>} />
     </div>
   }</Page>;
 }
 export function DeliveryPage() {
-  const { cart, subtotal, ready, clear } = useCart();
+  const { cart, subtotal, ready, clear, products: cartProducts, deliveryCost, hasUnavailable } = useCart();
+  const { recordOrder } = useRestaurant();
   const [error, setError] = useState("");
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!subtotal) return;
+    if (!subtotal || hasUnavailable) return;
     const data = new FormData(event.currentTarget);
     const read = (key: string) => String(data.get(key) ?? "").trim();
     if (!["name", "phone", "address", "city"].every((key) => read(key))) { setError("Merci de compléter les champs obligatoires."); return; }
@@ -100,12 +101,12 @@ export function DeliveryPage() {
       lines: cartProducts(cart).map((item) => ({ id: item.id, name: item.name, qty: item.quantity, price: item.unitPrice, details: item.details })),
       subtotal, fee: deliveryCost(subtotal),
     };
-    try { sessionStorage.setItem(ORDER_KEY, JSON.stringify(order)); } catch { setError("Impossible d’enregistrer le récapitulatif dans ce navigateur."); return; }
+    try { sessionStorage.setItem(ORDER_KEY, JSON.stringify(order)); recordOrder(order); } catch { setError("Impossible d’enregistrer la commande dans ce navigateur."); return; }
     clear();
     try { localStorage.removeItem("smash-distric-cart-v1"); } catch { /* Storage may be unavailable. */ }
     window.location.assign("/confirmation");
   }
-  return <Page step={1} title="Livraison">{!ready ? <p>Chargement…</p> : !subtotal ? <EmptyCart /> :
+  return <Page step={1} title="Livraison">{!ready ? <p>Chargement…</p> : hasUnavailable ? <p role="alert">Un plat est indisponible. <a className="text-primary underline" href="/panier">Modifier le panier</a></p> : !subtotal ? <EmptyCart /> :
     <div className={columns}>
       <form id="delivery-form" onSubmit={submit} className="space-y-8">
         <fieldset><legend className="mb-4 font-display text-2xl uppercase">Vos coordonnées</legend>

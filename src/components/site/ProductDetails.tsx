@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Minus, Plus } from "lucide-react";
-import { ALLERGEN_HINTS, MENU_ITEMS, type MenuItem } from "@/data/menu";
-import { money, priceOf, useCart } from "@/lib/cart";
+import { ALLERGEN_HINTS, type MenuItem } from "@/data/menu";
+import { money, useCart } from "@/lib/cart";
+import { useRestaurant } from "@/lib/restaurant";
 import { INGREDIENTS, EXTRAS, configId, configurationFromId, emptyConfig, extraCost } from "@/lib/customization";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { ActionFeedback } from "./ActionFeedback";
 
-export function ProductDetails({ item }: { item: MenuItem }) {
-  const { add, setQuantity: setCartQuantity } = useCart();
+export function ProductDetails({ item: initialItem }: { item: MenuItem }) {
+  const { add, priceOf, setQuantity: setCartQuantity } = useCart();
+  const { catalog, isAvailable } = useRestaurant();
+  const item = catalog.find((product) => product.id === initialItem.id) ?? initialItem;
   const [quantity, setQuantity] = useState(1);
   const [config, setConfig] = useState(emptyConfig);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -25,7 +28,7 @@ export function ProductDetails({ item }: { item: MenuItem }) {
     setConfig(saved ?? emptyConfig());
     const qty = Number(params.get("qty"));
     if (Number.isInteger(qty) && qty > 0 && qty <= 99) setQuantity(qty);
-  }, [item.id, setCartQuantity]);
+  }, [item.id]);
   const toggleIngredient = (id: string, included: boolean) => {
     setConfig((previous) => ({ ...previous, removed: included ? previous.removed.filter((key) => key !== id) : [...previous.removed, id] }));
     setAdded(false);
@@ -39,14 +42,15 @@ export function ProductDetails({ item }: { item: MenuItem }) {
     setAdded(false);
   };
   const addToCart = () => {
+    if (!isAvailable(item.id)) return;
     const nextId = configId(item.id, config);
     if (editingId) setCartQuantity(editingId, 0);
     add(nextId, quantity);
     setAdded(true);
   };
-  const action = <button type="button" onClick={addToCart} className="press-feedback flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-4 font-display text-xl uppercase text-primary-foreground hover:brightness-110">
+  const action = <button type="button" disabled={!isAvailable(item.id)} onClick={addToCart} className="press-feedback flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-4 font-display text-xl uppercase text-primary-foreground hover:brightness-110 disabled:opacity-50">
     <ActionFeedback confirmed={added}>
-      {added ? <><Check className="size-5" /> Ajouté au panier · {money(total)}</> : <>Ajouter au panier · {money(total)} <ArrowRight className="size-5" /></>}
+      {!isAvailable(item.id) ? <>Indisponible</> : added ? <><Check className="size-5" /> Ajouté au panier · {money(total)}</> : <>Ajouter au panier · {money(total)} <ArrowRight className="size-5" /></>}
     </ActionFeedback>
   </button>;
   return <>
@@ -112,7 +116,7 @@ export function ProductDetails({ item }: { item: MenuItem }) {
       <section className="mt-16 border-t border-border pt-8">
         <h2 className="mb-5 font-display text-3xl uppercase">Découvrir aussi</h2>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          {MENU_ITEMS.filter((other) => other.id !== item.id).slice(0, 4).map((other) => <a key={other.id} href={`/carte/${other.id}`} className="overflow-hidden rounded-2xl bg-card">
+          {catalog.filter((other) => other.id !== item.id && isAvailable(other.id)).slice(0, 4).map((other) => <a key={other.id} href={`/carte/${other.id}`} className="overflow-hidden rounded-2xl bg-card">
             <img src={other.image} alt={other.alt} loading="lazy" className="aspect-4/3 w-full object-cover" />
             <div className="flex flex-wrap justify-between gap-1 p-3"><span className="font-display text-xl uppercase">{other.name}</span><span className="text-primary">{other.price}</span></div>
           </a>)}

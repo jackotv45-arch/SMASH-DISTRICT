@@ -1,6 +1,7 @@
 import { Bike, Flame, MousePointerClick } from "lucide-react";
 import { DELIVERY_FACTS, DELIVERY_STEPS } from "@/data/site";
-import { formatXaf, FREE_DELIVERY_XAF } from "@/data/pricing";
+import { formatXaf } from "@/data/pricing";
+import { useRestaurant } from "@/lib/restaurant";
 import { Drip } from "./Drip";
 import { Magnetic } from "./Magnetic";
 import { MeltButton } from "./MeltButton";
@@ -9,6 +10,7 @@ import { SplitHeading } from "./SplitHeading";
 const ICONS = [MousePointerClick, Flame, Bike];
 
 export function DeliverySection() {
+  const { data } = useRestaurant();
   return (
     <section id="livraison" className="relative bg-ketchup text-ketchup-foreground">
       <Drip className="text-cream" />
@@ -21,7 +23,7 @@ export function DeliverySection() {
         </SplitHeading>
 
         <ul data-reveal className="mt-10 flex flex-wrap gap-2 md:mt-12">
-          {DELIVERY_FACTS.map((f) => (
+          {DELIVERY_FACTS.map((fact) => fact.startsWith("Offerte dès") ? `Offerte dès ${formatXaf(data.settings.freeDelivery)}` : fact).map((f) => (
             <li
               key={f}
               className="rounded-full border border-cream/35 px-4 py-2 text-sm font-semibold md:text-base"
@@ -61,7 +63,7 @@ export function DeliverySection() {
           className="mt-12 flex flex-col gap-6 md:mt-16 md:flex-row md:items-center md:justify-between"
         >
           <p className="max-w-lg text-lg text-cream/90">
-            Choisissez vos burgers, on s'occupe du reste. Livraison offerte dès {formatXaf(FREE_DELIVERY_XAF)} de commande.
+            Choisissez vos burgers, on s'occupe du reste. Livraison offerte dès {formatXaf(data.settings.freeDelivery)} de commande.
           </p>
           <Magnetic>
             <MeltButton href="#carte" variant="cheddar">

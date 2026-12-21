@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { CartProvider } from "@/lib/cart";
+import { RestaurantProvider } from "@/lib/restaurant";
 
 import appCss from "../styles.css?url";
 
@@ -127,7 +128,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <CartProvider><Outlet /></CartProvider>
+      <RestaurantProvider><CartProvider><Outlet /></CartProvider></RestaurantProvider>
     </QueryClientProvider>
   );
 }

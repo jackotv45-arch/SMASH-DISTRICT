@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Minus, Plus } from "lucide-react";
-import { EXTRA_XAF, MENU_FILTERS, MENU_GROUPS, MENU_ITEMS, type MenuFilter, type MenuItem } from "@/data/menu";
+import { EXTRA_XAF, MENU_FILTERS, MENU_GROUPS, type MenuFilter, type MenuItem } from "@/data/menu";
 import { formatXaf } from "@/data/pricing";
 import { useCart } from "@/lib/cart";
+import { useRestaurant } from "@/lib/restaurant";
 import { cn } from "@/lib/utils";
 import { SplitHeading } from "./SplitHeading";
 
@@ -17,7 +18,9 @@ const categoryDescriptions: Record<Exclude<MenuFilter, "all">, string> = {
 
 function Quantity({ id, name }: { id: string; name: string }) {
   const { cart, add, setQuantity } = useCart();
+  const { isAvailable } = useRestaurant();
   const qty = cart[id] ?? 0;
+  if (!isAvailable(id)) return <span className="rounded-full border border-border px-4 py-2 text-sm text-muted-foreground">Indisponible</span>;
   if (!qty) return <button type="button" onClick={() => add(id)} aria-label={`Ajouter ${name} au panier`} className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 font-semibold text-primary-foreground active:scale-95"><Plus className="size-4" /> Ajouter</button>;
   return <div className="inline-flex items-center gap-2 rounded-full border border-border p-1" aria-label={`Quantité de ${name}`}>
     <button type="button" aria-label={`Retirer un ${name}`} onClick={() => setQuantity(id, qty - 1)} className="grid size-9 place-items-center rounded-full hover:bg-card"><Minus className="size-4" /></button>
@@ -82,10 +85,11 @@ function CatalogProduct({ item, compact, reverse }: { item: MenuItem; compact: b
 }
 
 export function MenuSection({ fullPage = false }: { fullPage?: boolean }) {
+  const { catalog } = useRestaurant();
   const [activeCategory, setActiveCategory] = useState<MenuFilter>("beef");
   const navRef = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
-  const featured = MENU_ITEMS[0]!;
+  const featured = catalog[0]!;
 
   useEffect(() => {
     if (!fullPage) return;
@@ -107,7 +111,7 @@ export function MenuSection({ fullPage = false }: { fullPage?: boolean }) {
     return () => { window.removeEventListener("scroll", schedule); window.removeEventListener("resize", schedule); window.cancelAnimationFrame(frame); };
   }, [fullPage]);
 
-  const homeItems = MENU_ITEMS.filter((item) => ["brasier", "croustillant", "frites"].includes(item.id));
+  const homeItems = catalog.filter((item) => ["brasier", "croustillant", "frites"].includes(item.id));
 
   return <section id="carte" className={cn("relative scroll-mt-20", fullPage ? "pt-24 pb-24 md:pt-32" : "py-20 md:py-32")}>
     <div className={cn("mx-auto px-5 md:px-10", fullPage ? "max-w-[1800px]" : "max-w-[1400px]")}>
@@ -133,7 +137,7 @@ export function MenuSection({ fullPage = false }: { fullPage?: boolean }) {
         <div className="catalog-layout mt-8 md:mt-14">
           <div className="catalog-sections">
             {catalogCategories.map((category, index) => {
-              const items = MENU_ITEMS.filter((item) => MENU_GROUPS[item.id] === category.id);
+              const items = catalog.filter((item) => MENU_GROUPS[item.id] === category.id);
               return <section id={`menu-${category.id}`} key={category.id} className="catalog-category scroll-mt-28" aria-labelledby={`heading-${category.id}`}>
                 <header className="catalog-section-head mb-8 flex flex-col gap-4 border-b border-border pb-5 md:mb-10 md:flex-row md:items-end md:justify-between md:pb-7">
                   <div className="flex items-start gap-4 md:gap-6"><span className="mt-2 font-display text-lg text-primary md:text-2xl">0{index + 1}</span><h2 id={`heading-${category.id}`} className="font-display text-[clamp(3.5rem,7vw,7rem)] leading-[.85] uppercase">{category.label}</h2></div>
