@@ -41,8 +41,8 @@ describe("gestion du restaurant", () => {
     render(<RestaurantProvider><CartProvider><AdminPage /></CartProvider></RestaurantProvider>);
     await screen.findByText("7 derniers jours");
     fireEvent.click(screen.getByRole("button", { name: "Carte" }));
-    expect(screen.getByText("Gestion de la carte")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Gestion de la carte/i })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Livraison" }));
-    expect(screen.getByText("Paramètres de livraison")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Paramètres de livraison/i })).toBeInTheDocument();
   });
 });

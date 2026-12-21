@@ -353,3 +353,60 @@ main input[type="checkbox"], main input[type="radio"] { min-width: 1.25rem; min-
   .catalog-product__image img { transition: none; }
   .catalog-product__image:hover img { transform: none; }
 }
+
+/* Administration */
+.admin-sidebar { background: var(--card); }
+.admin-nav-label, .admin-kicker {
+  font-size: .65rem; font-weight: 750; letter-spacing: .16em; text-transform: uppercase;
+}
+.admin-nav-label { color: var(--muted-foreground); margin: 0 0 .75rem .8rem; }
+.admin-nav { position: relative; display: flex; gap: 4px; overflow-x: auto; }
+.admin-nav-button {
+  position: relative; display: flex; flex: 0 0 auto; align-items: center; gap: .75rem;
+  height: 48px; padding: 0 .85rem; border-radius: .4rem; font-size: .875rem;
+  font-weight: 650; text-align: left; color: var(--muted-foreground);
+  transition: color 180ms ease, background-color 180ms ease;
+}
+.admin-nav-button svg { flex: none; transition: transform 220ms ease; }
+.admin-nav-button:hover { color: var(--cream); background: var(--accent); }
+.admin-nav-button:hover svg { transform: translateX(2px); }
+.admin-nav-button[aria-current="page"] { color: var(--primary); background: color-mix(in oklab, var(--primary) 8%, transparent); }
+.admin-nav-indicator { display: none; }
+.admin-nav-button[aria-current="page"]::after {
+  content: ""; position: absolute; bottom: 0; left: .75rem; right: .75rem;
+  height: 2px; background: var(--primary);
+}
+.admin-kicker { display: flex; align-items: center; gap: .6rem; color: var(--primary); }
+.admin-kicker span { width: .45rem; height: .45rem; border-radius: 50%; background: var(--primary); }
+.admin-metric { position: relative; min-width: 0; padding: 1.25rem .75rem 1.25rem 0; border-bottom: 1px solid var(--border); }
+.admin-metric-icon { display: block; margin-bottom: .8rem; color: var(--primary); }
+.admin-panel { border-radius: .75rem; }
+.admin-shell :is(button, a, input, select, textarea) { transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease; }
+.admin-shell button:active { transform: scale(.98); }
+.admin-shell tbody tr { transition: background-color 180ms ease; }
+.admin-shell tbody tr:hover { background: color-mix(in oklab, var(--primary) 5%, transparent); }
+@media (min-width: 1024px) {
+  .admin-nav { flex-direction: column; overflow: visible; }
+  .admin-nav-indicator {
+    display: block; position: absolute; z-index: 1; pointer-events: none; top: 5px; left: 0;
+    width: 2px; height: 38px; background: var(--primary);
+    transform: translateY(calc(var(--active-index) * 52px));
+    transition: transform 280ms cubic-bezier(.22, 1, .36, 1);
+  }
+  .admin-nav-button[aria-current="page"]::after { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes admin-enter { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes admin-bar-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  .admin-heading { animation: admin-enter 320ms cubic-bezier(.22, 1, .36, 1) both; }
+  .admin-view { animation: admin-enter 360ms 45ms cubic-bezier(.22, 1, .36, 1) both; }
+  .admin-metric { animation: admin-enter 320ms ease-out both; }
+  .admin-metric:nth-child(2) { animation-delay: 35ms; }
+  .admin-metric:nth-child(3) { animation-delay: 70ms; }
+  .admin-metric:nth-child(4) { animation-delay: 105ms; }
+  .admin-chart-bar { transform-origin: bottom; animation: admin-bar-grow 550ms cubic-bezier(.22, 1, .36, 1) both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-shell *, .admin-shell *::before, .admin-shell *::after { animation: none !important; transition: none !important; }
+  .admin-shell button:active, .admin-nav-button:hover svg { transform: none; }
+}
